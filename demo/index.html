@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Team 優勢地圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a manager, warm but exact
+   IDEA the team strengths matrix turned into a field guide for working with each person
+   PICTURE overview: 34 strengths as domain-coloured bars of how many teammates hold each; pair view: a two-person domain board
+   COLOUR white ground, ink, four domain colours as the only hues
+   TYPE Noto Sans TC 900 display + Noto Sans TC
+   LAYOUT top bar with "我是" picker + tabs; picture full width; detail in two columns, stacked under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#5d6370,#a3a9b5);--line:light-dark(#e3e5ea,#2a2d34);--card:light-dark(#f5f6f8,#1b1d22);
+--E:light-dark(#7b2481,#c98bd0);--I:light-dark(#e97200,#ffa24a);--R:light-dark(#0070cd,#6cb4ff);--S:light-dark(#00945d,#45d39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,36px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.note{background:var(--card);font-size:13px;color:var(--mute);padding:8px max(5vw,16px);text-align:center;text-wrap:balance}
+header{border-bottom:1px solid var(--line);padding-bottom:0}
+
+h1{font-size:clamp(26px,2.8vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:900}
+h2{font-size:24px;margin:0 0 6px;line-height:1.3}
+h3{font-size:17px;margin:0 0 8px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.who{display:flex;flex-wrap:wrap;gap:12px}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+:focus-visible{outline:2px solid var(--R);outline-offset:2px}
+nav{display:flex;gap:2px;margin-top:18px;overflow-x:auto}
+nav a{flex:none;padding:10px 14px;text-decoration:none;color:var(--mute);font-weight:500;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
+button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.view{display:none}.view.on{display:block}
+.lead{max-width:80ch;margin-bottom:18px;text-wrap:pretty}
+p,li,dd{text-wrap:pretty}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:500;color:#fff;white-space:nowrap;margin:2px 0}
+.chip i{font-style:normal;font-size:12px;opacity:.85}
+.chip.o{background:transparent!important;border:2px solid currentColor;padding:1px 8px}
+.chip[data-d=E]{background:var(--E)}.chip[data-d=I]{background:var(--I)}.chip[data-d=R]{background:var(--R)}.chip[data-d=S]{background:var(--S)}
+.chip.o[data-d=E]{color:var(--E)}.chip.o[data-d=I]{color:var(--I)}.chip.o[data-d=R]{color:var(--R)}.chip.o[data-d=S]{color:var(--S)}
+:root[data-theme=dark] .chip:not(.o){color:#111}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip:not(.o){color:#111}}
+.chip.hl{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.freq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 40px}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}.fr span i{display:block;height:100%}
+.doms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.dom{border-radius:14px;padding:14px 16px;color:#fff}
+.dom[data-d=E]{background:var(--E)}.dom[data-d=I]{background:var(--I)}.dom[data-d=R]{background:var(--R)}.dom[data-d=S]{background:var(--S)}
+:root[data-theme=dark] .dom{color:#111}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dom{color:#111}}
+.dom strong{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1.1;font-weight:900}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.box{background:var(--card);border-radius:14px;padding:18px}
+.box ul{margin:0;padding-inline-start:20px}.box li{margin-bottom:8px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.col{padding:12px}
+.col[data-d=E]{background:color-mix(in srgb,var(--E) 10%,var(--bg))}.col[data-d=I]{background:color-mix(in srgb,var(--I) 10%,var(--bg))}
+.col[data-d=R]{background:color-mix(in srgb,var(--R) 10%,var(--bg))}.col[data-d=S]{background:color-mix(in srgb,var(--S) 10%,var(--bg))}
+.col h3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;font-size:16px}
+.col h3 span{white-space:nowrap}
+.meb .lane b{display:none}
+.lane b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px}.ln{font-weight:400}
+.lane{display:flex;flex-wrap:wrap;gap:4px;min-height:44px;padding:6px 0;border-top:1px dashed color-mix(in srgb,var(--ink) 20%,transparent)}
+.lane b{width:100%;font-size:12px;color:var(--mute);font-weight:500}
+.person{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.person h3{margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.person h3 button{font-size:13px;min-height:32px;padding:2px 10px}
+.mini{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
+.mini i{display:block}
+.person ul{margin:0;padding-inline-start:18px;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.filters input{width:16em;max-width:100%}
+.card{border-radius:14px;border:1px solid var(--line);padding:16px 18px;border-top:5px solid var(--c)}
+.card dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;margin:8px 0 0}
+.card dt{color:var(--mute);font-size:14px}.card dd{margin:0}
+.lib{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+details{border-bottom:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:500;min-height:32px;display:flex;justify-content:space-between;gap:8px}
+summary::-webkit-details-marker{display:none}
+details .small b{display:inline-block;min-width:4.5em;color:var(--mute);font-weight:500}
+.sc{margin:0;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.rank{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr);gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rank b{font-weight:700}
+.pos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 40px;background:var(--card);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.pos h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+.pos h3{margin:14px 0 4px}.pos-r h3:first-of-type{margin-top:0}
+.pos ul{margin:0;padding-inline-start:20px}.pos li{margin-bottom:6px}
+.cmpg{display:grid;grid-template-columns:max-content minmax(0,1fr) 3em;gap:10px 12px;align-items:center;font-size:14px;margin:8px 0}
+.cmp{display:contents}
+.cmp b{font-weight:500;white-space:nowrap}.cmp em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.cmp span{position:relative;height:14px;border-radius:4px;background:var(--line)}.cmp span i{display:block;height:100%;border-radius:4px}
+.cmp u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.who{position:sticky;top:16px}
+@media(max-width:800px){.pos{grid-template-columns:minmax(0,1fr)}}
+.domc{display:flex;flex-direction:column;gap:2px}
+.domc .dom{margin-bottom:10px}
+.fr{display:block;padding:6px 8px;border-radius:8px;cursor:pointer}
+.fr:hover,.fr:focus-visible{background:var(--card)}
+.frt{display:flex;align-items:baseline;gap:6px;font-size:15px}
+.frt b{font-weight:500;white-space:nowrap}.frt .en{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frt em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}.frt em small{color:var(--mute);font-size:12px}
+.fr.me5 b::before{content:"● ";font-size:11px}
+.fr.me10 b::before{content:"○ ";font-size:11px}
+.bar{display:flex;height:10px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%}
+.who{position:static}
+.pop{border:0;padding:0;border-radius:18px;width:min(560px,calc(100vw - 32px));max-height:min(86vh,760px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pop::backdrop{background:rgba(10,12,16,.45)}
+.pophd{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:20px 22px 16px;background:var(--c);color:#fff;position:sticky;top:0}
+:root[data-theme=dark] .pophd{color:#111}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pophd{color:#111}}
+.pophd h2{margin:0;font-size:26px}
+.pophd button{background:transparent;border:2px solid currentColor;color:inherit;width:40px;height:40px;padding:0;border-radius:50%;flex:none}
+.popbd{padding:18px 22px 22px}
+.popbd ul{margin:0 0 14px;padding-inline-start:20px}.popbd li{margin-bottom:6px}.popbd h3{margin:16px 0 6px}
+.popdl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:10px 0 18px}.popdl dt{color:var(--mute)}.popdl dd{margin:0}
+.person.click{cursor:pointer;transition:border-color .15s}
+.person.click:hover,.person.click:focus-visible{border-color:var(--ink)}
+.person .go{color:var(--mute);font-weight:500;white-space:nowrap}
+.back{color:var(--mute);text-decoration:none;font-size:14px}.back:hover{color:var(--ink)}
+.chip[data-si]{cursor:pointer}.chip[data-si]:hover{filter:brightness(1.1);text-decoration:underline}
+.libc{display:flex;flex-direction:column;gap:8px}.libc .dom{margin-bottom:4px}
+.sc{margin:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px;background:var(--bg);min-height:0;font-size:14px}
+.sc:hover,.sc:focus-visible{border-color:var(--c);background:var(--card)}
+.scn{font-size:17px;font-weight:700;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.scn em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+.scc{color:var(--ink);line-height:1.45}.sct{font-size:12px;color:var(--mute)}
+.pophd .quote{margin:8px 0 0;font-size:17px;font-weight:500;line-height:1.4}
+.pophd h2{margin:2px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border-radius:12px;padding:12px 14px}
+.tile p,.callout p{margin:6px 0 0;line-height:1.5}
+.tl{display:flex;align-items:center;gap:8px;color:var(--c)}.tl b{color:var(--ink);font-size:14px}
+.callout{border:2px solid var(--c);border-radius:12px;padding:12px 14px;margin-bottom:18px;background:color-mix(in srgb,var(--c) 7%,var(--bg))}
+.tcount{display:flex;justify-content:space-between;align-items:baseline}.tcount h3{margin:0}.tcount span{color:var(--mute)}.tcount b{font-size:22px;color:var(--ink)}
+.tbar{display:flex;height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}.tbar i{display:block}
+.pps{display:flex;flex-wrap:wrap;gap:6px}
+.pp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--card);font-size:14px;border:1px solid var(--line)}
+.pp i{font-style:normal;font-size:12px;color:var(--mute)}.pp.o{background:transparent}.pp.me{border-color:var(--ink);font-weight:700}
+@media(max-width:480px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.card{scroll-margin-top:16px}
+@keyframes fl{from{box-shadow:0 0 0 4px var(--c)}to{box-shadow:0 0 0 0 transparent}}
+.card.flash{animation:fl 1.6s ease-out}
+@media(prefers-reduced-motion:reduce){.card.flash{animation:none}}
+.sr{font-size:clamp(26px,3vw,34px);margin-bottom:18px}
+.hero2{background:linear-gradient(120deg,color-mix(in srgb,var(--E) 10%,var(--bg)),color-mix(in srgb,var(--I) 10%,var(--bg)) 35%,color-mix(in srgb,var(--R) 10%,var(--bg)) 65%,color-mix(in srgb,var(--S) 10%,var(--bg)));color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,3.5vw,44px)}
+.fx2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:12px}
+.fx2 em{font-style:normal;font-size:clamp(28px,4vw,44px);align-self:center;opacity:.6}
+.fxt{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.fxt b{font-size:clamp(26px,3.4vw,40px);font-weight:900;line-height:1.1}.fxt span{font-size:14px;color:var(--mute)}
+.dme{margin-inline-start:8px;font-size:.7em;font-weight:600;opacity:.85}
+.fmt{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.fr2{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr);gap:12px;padding:11px 16px;border-top:1px solid var(--line);align-items:baseline}
+.fr2:first-child{border-top:0}.fr2:nth-child(odd){background:color-mix(in srgb,var(--c) 7%,var(--bg))}
+.fl{font-weight:700;color:color-mix(in srgb,var(--c) 75%,var(--ink))}.fl small{font-weight:400;color:var(--mute);font-size:12px}
+.fv{font-size:16px}.fr2.lbl{background:var(--card)!important}.fr2.lbl .fl{color:var(--mute)}.fr2.lbl .fv{color:var(--mute)}
+@media(max-width:480px){.fr2{grid-template-columns:minmax(0,1fr);gap:2px}}
+.fxe{display:inline-block;margin-inline-start:10px;font-size:.5em;font-weight:700;color:var(--mute);vertical-align:middle}
+.fxt.end{border:2px solid var(--ink)}
+.herol{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:16px;font-weight:500}
+.herol li{padding-inline-start:12px;border-inline-start:3px solid var(--ink)}.herol .ib{display:inline-block}
+@media(max-width:700px){.herol{grid-template-columns:minmax(0,1fr)}}
+.herop{margin:18px 0 0;font-size:17px;max-width:70ch}
+.abt{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px 40px;align-items:center;padding:0 0 36px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.abt h2{margin:0 0 10px;font-size:clamp(22px,2.4vw,28px)}.abt p{margin:0 0 10px}.abt p:last-child{margin:0}
+.eyb{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--mute);margin:0 0 4px!important}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats>div{background:var(--card);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.stats b{font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.1}.stats span{font-size:14px;color:var(--mute)}
+@media(max-width:800px){.abt{grid-template-columns:minmax(0,1fr)}}
+.isec{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px 40px;padding:36px 0;border-bottom:1px solid var(--line)}
+.isec:last-child{border-bottom:0}
+.isl h2{margin:0 0 6px;font-size:22px}.isl p{margin:0;color:var(--mute);font-size:15px}
+.doms4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.doms4 .dom{display:flex;flex-direction:column;gap:6px}.doms4 .dom b{font-size:20px}.doms4 .dom .small{opacity:.85;line-height:1.5}
+.rd2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rdc{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;padding:16px 18px}.rdc h3{margin:0 0 4px}.rdc p{margin:0;color:var(--mute)}
+.rdc i{flex:none;font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700}
+.bb{margin-top:12px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.bbh .chip{flex:none}
+.bbh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:color-mix(in srgb,var(--c) 10%,var(--bg));font-weight:500}
+.bbg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.bbg>div{padding:14px 16px;border-inline-start:1px solid var(--line)}.bbg>div:first-child{border:0}
+.bbg b{font-size:14px}.bbg p{margin:4px 0 0}.bbg .up b{color:var(--S)}.bbg .down b{color:var(--I)}
+.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:x}
+.path li{position:relative}
+.path li:not(:last-child)::after{content:"";position:absolute;top:30px;left:56px;right:8px;height:2px;background:var(--line)}
+.path a{display:flex;flex-direction:column;gap:10px;padding:12px 12px 12px 12px;text-decoration:none;color:var(--ink);border-radius:12px}
+.path a:hover,.path a:focus-visible{background:var(--card)}
+.path i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-weight:700;position:relative;z-index:1}
+.path span{display:flex;flex-direction:column;gap:4px}.path small{color:var(--mute);font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rules>div{background:var(--card);border-radius:14px;padding:16px 18px}.rules svg{color:var(--S)}.rules h3{margin:6px 0 4px}.rules p{margin:0;color:var(--mute)}
+@media(max-width:900px){.isec{grid-template-columns:minmax(0,1fr)}.path{grid-template-columns:repeat(2,minmax(0,1fr))}.path li::after{display:none}}
+@media(max-width:600px){.fx2{grid-template-columns:minmax(0,1fr)}.fx2 em{justify-self:center;line-height:1}.doms4,.rd2,.bbg,.rules,.path{grid-template-columns:minmax(0,1fr)}.bbg>div{border-inline-start:0;border-top:1px solid var(--line)}.bbg>div:first-child{border-top:0}}
+@media(max-width:900px){.lib,.doms{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.freq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.frt .en{display:none}.grid2,.grid3,.lib{grid-template-columns:minmax(0,1fr)}.rank{grid-template-columns:minmax(0,1fr)}}
+
+.dna{display:block;height:auto}.dna.sm{width:100%;max-width:300px;margin:2px 0 4px}.dna.md{width:100%;max-width:420px;margin:0 0 10px}.dna.lg{width:min(680px,100%)}
+.dnaw{margin:8px 0 18px}.dnal{display:grid;grid-template-columns:150fr 318fr;width:min(680px,100%);text-align:center;font-size:13px;color:var(--mute);margin-top:2px}
+.dnak{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px}.dnak i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px}
+header .top{flex-wrap:nowrap}header .top>div:first-child{flex:1 1 auto;min-width:0}header .who{flex:none}
+@media(max-width:860px){header .top{flex-wrap:wrap}}
+.pairh{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px;margin-bottom:10px}.pairh .x{color:var(--mute);font-weight:400}
+.pairh select{font:inherit;font-weight:700;color:var(--ink);min-height:0;padding:2px 40px 4px 0;border:0;border-bottom:3px dashed color-mix(in srgb,var(--ink) 30%,transparent);border-radius:0;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2012%208%22%3E%3Cpath%20d%3D%22M1%201l5%205%205-5%22%20fill%3D%22none%22%20stroke%3D%22%235d6370%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E") no-repeat right 8px center/14px 9px;-webkit-appearance:none;appearance:none;cursor:pointer;max-width:100%;field-sizing:content}
+.pairh select:hover,.pairh select:focus-visible{border-bottom-color:var(--ink);outline:none}
+.ovl{list-style:none;margin:6px 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ovl li{padding-inline-start:12px;border-inline-start:3px solid var(--ink);display:flex;flex-direction:column;gap:2px}.ovl small{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.04em}.ovl span{font-size:15px;font-weight:500}
+@media(max-width:700px){.ovl{grid-template-columns:minmax(0,1fr)}}
+/* chevron visuals */
+.chevbar{display:flex;height:8px;gap:3px}
+.chevbar i{flex:1;background:var(--c);clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,8px 50%)}
+.chevbar i:first-child{clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%)}
+.sr::before,.view>h2::before,.isl h2::before,.abt h2::before{content:"";display:inline-block;width:1.25em;height:.46em;margin-inline-end:.4em;vertical-align:.12em;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2044%2016%22%3E%3Cpath%20fill%3D%22%237b2481%22%20transform%3D%22translate%280%200%29%22%20d%3D%22M0%200h7l7%208-7%208H0l7-8z%22/%3E%3Cpath%20fill%3D%22%23e97200%22%20transform%3D%22translate%2810%200%29%22%20d%3D%22M0%200h7l7%208-7%208H0l7-8z%22/%3E%3Cpath%20fill%3D%22%230070cd%22%20transform%3D%22translate%2820%200%29%22%20d%3D%22M0%200h7l7%208-7%208H0l7-8z%22/%3E%3Cpath%20fill%3D%22%2300945d%22%20transform%3D%22translate%2830%200%29%22%20d%3D%22M0%200h7l7%208-7%208H0l7-8z%22/%3E%3C/svg%3E") no-repeat center/contain}
+.dom,.pophd{position:relative;overflow:hidden}
+.dom::after,.pophd::after{content:"";position:absolute;right:-14px;top:50%;width:90px;height:150px;transform:translateY(-50%);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%20100%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%200h25l35%2050-35%2050H0l35-50z%22/%3E%3C/svg%3E") no-repeat center/contain;opacity:.14;pointer-events:none}
+.pophd>*{position:relative;z-index:1}
+.fv{position:relative;padding-inline-start:18px}.fv::before{content:"";position:absolute;left:0;top:.45em;width:8px;height:12px;background:var(--c);clip-path:polygon(0 0,40% 0,100% 50%,40% 100%,0 100%,60% 50%)}
+nav a.on{border-image:linear-gradient(90deg,#7b2481 0 25%,#e97200 0 50%,#0070cd 0 75%,#00945d 0) 1}
+.hero2{position:relative;overflow:hidden}
+.hero2::after{content:"";position:absolute;right:-20px;top:-22px;width:150px;height:60px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2044%2016%22%3E%3Cpath%20fill%3D%22%237b2481%22%20transform%3D%22translate%280%200%29%22%20d%3D%22M0%200h7l7%208-7%208H0l7-8z%22/%3E%3Cpath%20fill%3D%22%23e97200%22%20transform%3D%22translate%2810%200%29%22%20d%3D%22M0%200h7l7%208-7%208H0l7-8z%22/%3E%3Cpath%20fill%3D%22%230070cd%22%20transform%3D%22translate%2820%200%29%22%20d%3D%22M0%200h7l7%208-7%208H0l7-8z%22/%3E%3Cpath%20fill%3D%22%2300945d%22%20transform%3D%22translate%2830%200%29%22%20d%3D%22M0%200h7l7%208-7%208H0l7-8z%22/%3E%3C/svg%3E") no-repeat center/contain;opacity:.12;pointer-events:none}
+.hero2>*{position:relative;z-index:1}
+</style>
+</head>
+<body>
+<div class="chevbar" aria-hidden="true"><i style="--c:#7b2481"></i><i style="--c:#e97200"></i><i style="--c:#0070cd"></i><i style="--c:#00945d"></i></div>
+<div class="note" data-en="Demo version: all names and results are fictional. Based on the CliftonStrengths framework, for illustration only. Not an official Gallup resource.">示範版：所有人名與結果皆為虛構，依 CliftonStrengths 架構示意，非 Gallup 官方資料。</div>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div><h1><span class="co">Demo Team </span><span data-en="Strengths Map">優勢地圖</span></h1><p class="mute" id="sub"></p></div>
+    <div class="who">
+      <label class="f" for="meSel"><span data-en="I am">我是</span><select id="meSel"></select></label>
+      <div class="f" style="display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px"><span data-en="Language">語言</span><div style="display:flex;gap:4px"><button id="lzh" aria-pressed="true">中文</button><button id="len" aria-pressed="false">EN</button></div></div>
+    </div>
+  </div>
+  <nav id="nav"><a href="#start" data-en="Start here">開始之前</a><a href="#overview" data-en="Team overview">團隊總覽</a><a href="#me" data-en="My strengths">我的優勢</a><a href="#people" data-en="Know your teammates">認識夥伴</a><a href="#pair" data-en="Working together">合作方式</a><a href="#library" data-en="All 34 strengths">34 項圖鑑</a></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section class="view" id="v-start">
+    <div id="aboutBox"></div>
+    <h2 class="sr" data-en="Start here: how to read strengths">開始之前：怎麼看優勢</h2>
+    <div id="introBox"></div>
+  </section>
+  <section class="view" id="v-overview">
+    <div class="pos" id="mePos"></div>
+    <h2 id="ovTitle" style="margin-top:36px"></h2>
+    <ul class="ovl" id="ovLead"></ul>
+    <p class="small mute"><span data-en="● your top 5　○ your #6–10. Number = teammates with it in their top 10; dark part of the bar = in their top 5.">● 你的前 5　○ 你的第 6–10 名。右邊的數字是團隊裡有幾個人把這項排在自己的前 10，長條的深色部分是其中排在自己前 5 的人數。點一項優勢可以看詳細內容。</span></p>
+    <div class="doms" id="doms"></div>
+  </section>
+
+  <section class="view" id="v-people">
+    <h2 data-en="Know your teammates">認識夥伴</h2>
+    <p class="lead mute" data-en="How each teammate works and how to bring out their best. Shared strengths are outlined.">每位夥伴是怎樣的人、怎麼讓他發揮。和你相同的優勢會加框，點卡片可以看完整介紹。</p>
+    <div class="filters" id="filters"></div>
+    <div class="grid3" id="cards"></div>
+  </section>
+
+  <section class="view" id="v-pair">
+    <h2 class="pairh"><span id="pairTitle"></span><span class="x">×</span><select id="mateSel" aria-label="teammate"></select></h2>
+    <p class="lead mute" data-en="See where you two overlap, where you complement each other, and how to split the work.">選一位夥伴，看你們哪裡相同、哪裡互補、可能卡在哪裡，以及怎麼分工。</p>
+    <div class="board" id="board"></div>
+    <p class="small mute" style="margin-top:8px" data-en="Solid = top 5, outlined = 6–10. Numbers are ranks.">實心是前 5 項，空心是第 6–10 項，數字是排名。</p>
+    <div class="grid2" id="pairBox"></div>
+  </section>
+
+
+  <section class="view" id="v-me">
+    <h2 id="meTitle"></h2>
+    <div class="dnaw" id="meDna"></div>
+    <div class="board meb" id="meBoard" style="margin-top:12px"></div>
+    <p class="small mute" style="margin-top:8px" data-en="Solid = top 5, outlined = 6–10. Numbers are ranks. Click a strength to jump to it below.">實心是前 5 項，空心是第 6–10 項，數字是排名。點優勢會跳到下面對應的介紹。</p>
+    <div class="grid2" id="meCards" style="margin-top:12px"></div>
+  </section>
+
+  <section class="view" id="v-library">
+    <h2 data-en="All 34 strengths">34 項優勢圖鑑</h2>
+    <p class="lead mute" data-en="Click any strength to see what it looks like, how to work with it, and who has it.">點任一項優勢，看它的樣子、怎麼合作，以及團隊裡誰有。網站上任何優勢標籤也都能點。</p>
+    <div class="lib" id="lib"></div>
+  </section>
+</div></main>
+<dialog class="pop" id="who" aria-label="details"></dialog>
+
+<script>
+{
+let lang='zh';
+const L=(z,e)=>lang==='en'?e:z;
+const DOMN={E:['執行力','Executing'],I:['影響力','Influencing'],R:['關係建立','Relationship Building'],S:['戰略思維','Strategic Thinking']};
+const DK=Object.keys(DOMN);const dn=d=>L(...DOMN[d]);
+const RAW=`Achiever|成就|E|每天都要完成些什麼才踏實|穩定產出，帶動團隊節奏|看得見的進度和足夠的挑戰|停不下來，把忙當成有價值|每天先選出最重要的 1–3 件事，休息也排進行事曆|給他清楚的目標和進度追蹤，認可他的投入，別讓他閒著
+Arranger|統籌|E|同時調度多個變數，找出最佳配置|臨場應變，調度人和資源|彈性和多線任務|一直調整，別人跟不上|調整之後說明原因和新的分工|複雜、多頭的專案交給他協調，計畫變動時先找他
+Belief|信仰|E|穩定的核心價值決定方向|讓工作有意義，言行一致|認同使命，知道為什麼|對價值觀不同的人缺乏包容|分辨核心原則和個人偏好，只堅持前者|先講清楚這件事的意義，別要求他做違背價值的事
+Consistency|公平|E|用一致的規則對待每個人|建立公平透明的制度|清楚的規則和標準|忽略個別差異，顯得僵化|規則之外保留合理的例外空間|做決定時說明標準並一視同仁，避免私下特例
+Deliberative|審慎|E|先看清風險再做決定|預見問題，降低出錯|思考時間和完整資訊|決策太慢，被認為消極|替決策設期限，區分可逆和不可逆的決定|提早給資料，留時間思考，別當場逼他表態
+Discipline|紀律|E|用結構和規律掌控工作|建立流程，讓事情準時有序|可預期的計畫和秩序|計畫被打亂時很不安|在流程裡預留緩衝|變更要提早告知，請他設計流程和時程
+Focus|專注|E|設定目標，排除干擾直達終點|讓團隊不偏離方向|明確的目標和優先順序|忽略周邊的人和機會|定期抬頭看看別人的需要|先講清楚目標和截止日，少打斷他，開會要有議程
+Responsibility|責任|E|答應了就一定做到|可靠，值得託付|被信任，有自主權|難以拒絕，承接過多|答應之前先評估能不能做好|重要的事交給他後不要微管理，你自己也要守承諾
+Restorative|排難|E|找出問題並解決它|擅長除錯和救火|有待解決的問題|只看到哪裡壞了|先肯定做得好的，再指出問題|卡住的問題交給他，回饋時對事不對人
+Activator|行動|I|把想法變成行動，現在就開始|打破空轉，製造動能|能快速啟動的空間|沒想清楚就衝，開了不收|行動前先問目的和最小可行版本|讓他負責啟動和試點，你先安排好誰接手後續
+Command|統率|I|掌控局面，敢做決定|危機時穩住局面，敢說真話|主導權和直接的溝通|顯得強勢，壓過別人|拍板之前先聽完不同意見|直說不繞彎，需要拍板或處理衝突時找他
+Communication|溝通|I|把想法說成好懂的故事|讓複雜的事被理解、被記住|表達的舞台和聽眾|講太多，聽太少|多問少說，先聽完再回應|簡報和對外說明交給他，開會時給他發言機會
+Competition|競爭|I|跟別人比，而且要贏|拉高績效標準|計分方式和比較對象|輸不起，把同事當對手|把競爭對象設在外部或去年的自己|給他清楚的 benchmark，避免拿他和隊友互比
+Maximizer|完美|I|把好的變成卓越|放大強項，拉高品質|發揮強項的空間|過度打磨，對平庸沒耐心|交付前先定義什麼叫夠好|請他優化已經不錯的東西，事先講好完成標準
+Self-Assurance|自信|I|相信自己的判斷|不確定時仍能做決定|自主和信任|不聽別人意見，顯得自負|主動徵詢不同觀點|給他自主空間，用事實而不是職位說服他
+Significance|追求|I|想做重要的事，被看見|追求有影響力的成果|被肯定和可見度|太在意別人怎麼看|把被看見的需要和團隊成就連結|公開肯定他的貢獻，給他有分量的任務
+Woo|取悅|I|喜歡認識新朋友，很快破冰|打開人脈和局面|跟人互動、建立新連結|關係很廣但不一定深|挑幾段重要的關係深耕|破冰、對外接觸和建立人脈交給他
+Adaptability|適應|R|活在當下，隨變化調整|變動中保持彈性和冷靜|彈性和即時回應的空間|缺乏長期規劃|和規劃型的夥伴搭配|臨時變動或救急時找他，別要求他做太長遠的計畫
+Connectedness|關聯|R|相信人和事彼此相連|讓人看見更大的意義|整體的、有意義的觀點|被認為抽象或理想化|把連結說成具體例子|跨部門合作時請他搭橋，尊重他的整體觀
+Developer|伯樂|R|看見別人的潛力並培養|帶人成長|看見別人進步|在不想成長的人身上投入太多|判斷何時該放手|讓他帶新人、當導師，主動跟他分享你的進步
+Empathy|體諒|R|感受到別人的情緒|讓人覺得被理解|情感真誠的環境|被情緒淹沒，難做艱難決定|設定情緒界線|可以跟他談感受，也請他幫忙讀懂團隊氣氛
+Harmony|和諧|R|尋找共識，避免衝突|讓協作順暢|合作、少衝突|迴避必要的衝突，不表態|練習說出不同意見|私下問他的意見，從共同點開場，避免公開對質
+Includer|包容|R|讓每個人都被納入|照顧邊緣的人，凝聚團隊|開放的團體|什麼都要納入，影響效率|區分「參與」和「決策」|新成員交給他照顧，別在他面前搞小圈圈
+Individualization|個別|R|看見每個人的獨特之處|因材施教，適才適所|了解每個人的空間|被認為標準不一致|公開標準，個別化只用在發展方式|分工和配對交給他，告訴他你自己的工作偏好
+Positivity|積極|R|帶來熱情和正向能量|提振士氣|開心的環境，被欣賞|忽略問題，太早給正面|先聽完，再鼓勵|低潮時找他打氣，但重要的風險要直接講清楚
+Relator|交往|R|和熟的人建立深度關係|建立信任和心理安全|真誠、一對一深談|慢熱，圈子小|主動對新人走出第一步|先花時間建立關係，真誠透明，不要只談公事
+Analytical|分析|S|要求證據，追根究柢|用數據做出客觀判斷|資料和邏輯|被認為冷漠、質疑太多|先肯定，再提出質疑|給他數據和來源，讓他驗證計畫，別只靠感覺說服
+Context|回顧|S|從過去理解現在|汲取經驗，避免重蹈覆轍|了解來龍去脈|被認為守舊|用過去的經驗支持未來的提案|先說背景和歷史，再談新做法
+Futuristic|前瞻|S|看見未來的樣子|描繪願景，激勵人心|談未來的空間|忽略眼前的細節|把願景拆成現在能做的步驟|請他描繪願景，你幫他落地
+Ideation|理念|S|著迷於新點子和概念間的連結|創新，跳脫框架|發想和探索的空間|點子太多，落地太少|建立點子過濾器，每季寫不做清單|腦力激盪時找他，搭配執行型夥伴收斂
+Input|蒐集|S|收集資訊和各種東西|資訊豐富，是團隊的資料庫|好奇和蒐集的機會|收集了不用，資訊過載|收集前先想好用途|研究和找資料交給他，提醒他何時該收斂
+Intellection|思維|S|享受獨處動腦、深入思考|問出好問題，想得透|獨處思考的時間|想太多，被認為疏離|把想法說出來，替思考設期限|會前先給議題讓他想，會後再追問他的看法
+Learner|學習|S|享受學習的過程|快速上手新領域|學新東西的機會|學了不一定用|替學習設定應用目標|新工具、新領域交給他先研究，再請他分享
+Strategic|戰略|S|很快看出各種路徑，選出最佳一條|在複雜中找到方向|決策前看見全局|跳太快，別人跟不上|說出你的推理過程|遇到選擇題時問他，請他說明為什麼選這條路`;
+const RAW_EN=`Needs to finish something every day to feel the day counted|Steady output that sets the team's pace|Visible progress and enough challenge|Can't stop; confuses busy with valuable|Pick the 1–3 things that matter most each morning, and schedule rest too|Give clear goals and progress tracking, recognise the effort, don't leave them idle
+Juggles many moving parts to find the best configuration|Adapts on the fly, orchestrates people and resources|Flexibility and multiple workstreams|Keeps rearranging; others can't keep up|After changing the plan, explain why and the new roles|Hand them complex, multi-party projects to coordinate; go to them when plans change
+Stable core values set the direction|Gives work meaning, walks the talk|Buy-in to the mission, knowing the why|Less tolerant of people with different values|Separate core principles from personal preferences; hold firm only on the first|Explain why the work matters first; never ask them to act against their values
+Treats everyone by the same clear rules|Builds fair, transparent systems|Clear rules and standards|Overlooks individual differences, can look rigid|Leave room for reasonable exceptions|State the criteria and apply them evenly; avoid private exceptions
+Sees the risks clearly before deciding|Anticipates problems, reduces errors|Time to think and complete information|Decides slowly, can seem negative|Set decision deadlines; separate reversible from irreversible calls|Share materials early, give thinking time, don't force an on-the-spot answer
+Controls work through structure and routine|Builds processes; things run on time|Predictable plans and order|Unsettled when plans are disrupted|Build buffers into the process|Flag changes early; ask them to design the process and timeline
+Sets a goal and cuts straight to it|Keeps the team on course|Clear goals and priorities|Can miss the people and opportunities around them|Look up regularly to see what others need|Be clear on goal and deadline, interrupt less, run meetings with an agenda
+Does what they say they will do|Dependable, trusted with important work|Trust and autonomy|Struggles to say no, takes on too much|Check capacity before saying yes|Hand over important work and don't micromanage; keep your own promises too
+Finds the problem and fixes it|Great at troubleshooting and firefighting|Problems worth solving|Sees only what's broken|Acknowledge what works before pointing out problems|Give them the stuck problems; keep feedback about the issue, not the person
+Turns ideas into action, starting now|Breaks inertia, creates momentum|Room to start quickly|Charges ahead unprepared, starts more than finishes|Ask the purpose and the smallest viable step first|Let them launch and pilot; line up who picks up afterwards
+Takes charge and makes the call|Steadies the room in a crisis, says the hard thing|Ownership and direct communication|Can come across as forceful|Hear out different views before deciding|Be direct; go to them when a call needs making or conflict needs handling
+Turns ideas into stories people get|Makes complex things understood and remembered|A stage and an audience|Talks more than listens|Ask more, talk less, listen to the end|Give them presentations and external messaging; make room for them to speak
+Compares and plays to win|Raises the performance bar|A scoreboard and someone to measure against|Hates losing, treats colleagues as rivals|Point the competition outward, or at last year's self|Give clear benchmarks; don't rank them against teammates
+Turns good into excellent|Amplifies strengths, raises quality|Room to work from strengths|Over-polishes, impatient with average|Define "good enough" before delivering|Ask them to improve what's already good; agree the finish line up front
+Trusts their own judgement|Decides even under uncertainty|Autonomy and trust|Can ignore input, seem overconfident|Actively seek other perspectives|Give them latitude; persuade with facts, not rank
+Wants to do work that matters and be seen|Pursues high-impact results|Recognition and visibility|Cares too much about how others see them|Link the need to be seen to team success|Recognise their contribution publicly; give them meaningful assignments
+Loves meeting new people and breaking the ice|Opens doors and networks|Interaction and new connections|Wide but not always deep relationships|Pick a few key relationships to deepen|Let them break the ice, handle outreach and build networks
+Lives in the moment, adjusts as things change|Stays flexible and calm amid change|Flexibility and room to respond|Little long-range planning|Pair with a planner|Go to them for last-minute changes; don't ask for long-range plans
+Believes people and events are connected|Shows people the bigger meaning|A meaningful, whole-picture view|Can seem abstract or idealistic|Turn connections into concrete examples|Ask them to bridge across teams; respect their big-picture view
+Sees potential in others and grows it|Develops people|Seeing others improve|Invests too much in people who won't grow|Know when to let go|Let them mentor newcomers; share your own progress with them
+Senses what others feel|Makes people feel understood|An emotionally honest environment|Absorbs emotions, finds tough calls hard|Set emotional boundaries|You can talk feelings with them; ask them to read the team's mood
+Seeks consensus, avoids conflict|Keeps collaboration smooth|Cooperation, low conflict|Avoids necessary conflict, holds back views|Practise voicing disagreement|Ask their view privately, start from common ground, avoid public confrontation
+Makes sure everyone is included|Looks after those on the edge, unites the team|An open group|Includes everyone always, at a cost to speed|Separate "taking part" from "deciding"|Let them welcome new members; don't form cliques around them
+Sees what makes each person unique|Tailors approach, puts people in the right roles|Space to understand each person|Seen as inconsistent|Make standards public; individualise only how people grow|Let them handle task allocation and pairing; tell them how you like to work
+Brings enthusiasm and positive energy|Lifts morale|A fun environment, appreciation|Glosses over problems, cheers too early|Listen fully, then encourage|Go to them when morale is low, but state real risks plainly
+Builds deep relationships with people they know|Builds trust and psychological safety|Authenticity, one-on-one time|Slow to warm up, small circle|Take the first step with new people|Invest time in the relationship first; be genuine, not only business
+Wants evidence, gets to the root|Makes objective, data-based calls|Data and logic|Seen as cold or overly sceptical|Affirm first, then question|Bring data and sources; let them test the plan; don't persuade on feel alone
+Understands the present through the past|Learns from experience, avoids repeats|The background and history|Seen as backward-looking|Use the past to support proposals for the future|Give the background and history first, then the new approach
+Sees what the future could be|Paints a vision that inspires|Room to talk about the future|Misses today's details|Break the vision into steps you can take now|Ask them to paint the vision; help them land it
+Fascinated by new ideas and how they connect|Innovates, thinks outside the box|Space to explore and generate ideas|Too many ideas, too few landed|Build an idea filter; write a quarterly not-doing list|Bring them into brainstorms; pair with an executor to converge
+Collects information and things|Rich in information, the team's library|Curiosity and chances to collect|Collects without using, information overload|Decide the purpose before collecting|Give them research; remind them when to wrap up
+Enjoys thinking deeply, alone|Asks good questions, thinks things through|Time alone to think|Overthinks, can seem distant|Share your thinking out loud; set thinking deadlines|Send the topic before meetings; follow up for their view afterwards
+Loves the process of learning|Gets up to speed in new areas fast|Chances to learn new things|Learns without always applying|Set an application goal for learning|Let them explore new tools and areas first, then share
+Quickly sees the paths and picks the best one|Finds direction amid complexity|Seeing the whole picture before deciding|Jumps ahead; others can't follow|Talk through your reasoning|Ask them when facing a choice; ask why they chose that path`;
+
+const TEAM=`Alex Chen|Consistency,Developer,Empathy,Input,Belief,Responsibility,Positivity,Includer,Ideation,Connectedness
+Bella Wu|Context,Futuristic,Analytical,Developer,Discipline,Harmony,Belief,Input,Maximizer,Ideation
+Chris Lai|Analytical,Relator,Discipline,Responsibility,Strategic,Intellection,Futuristic,Learner,Significance,Arranger
+Daisy Ho|Command,Harmony,Restorative,Adaptability,Intellection,Analytical,Includer,Achiever,Context,Communication
+Eric Tsai|Significance,Maximizer,Individualization,Developer,Consistency,Empathy,Futuristic,Positivity,Adaptability,Learner
+Fiona Lo|Responsibility,Woo,Learner,Connectedness,Empathy,Achiever,Focus,Consistency,Belief,Context
+Gary Yeh|Intellection,Belief,Individualization,Adaptability,Connectedness,Focus,Input,Positivity,Self-Assurance,Significance
+Hannah Shih|Learner,Strategic,Connectedness,Developer,Positivity,Responsibility,Futuristic,Significance,Maximizer,Ideation
+Ivan Kao|Significance,Restorative,Responsibility,Achiever,Analytical,Positivity,Connectedness,Harmony,Developer,Learner
+Joyce Fang|Responsibility,Developer,Empathy,Input,Futuristic,Connectedness,Learner,Context,Focus,Intellection
+Kevin Pan|Belief,Analytical,Ideation,Connectedness,Significance,Strategic,Learner,Futuristic,Competition,Arranger
+Lily Tang|Responsibility,Developer,Belief,Futuristic,Significance,Adaptability,Achiever,Arranger,Positivity,Learner
+Max Hsu|Belief,Ideation,Responsibility,Positivity,Context,Strategic,Includer,Harmony,Deliberative,Activator
+Nina Yang|Includer,Futuristic,Learner,Woo,Analytical,Consistency,Focus,Empathy,Strategic,Ideation
+Oscar Lu|Developer,Belief,Analytical,Learner,Futuristic,Intellection,Responsibility,Competition,Context,Woo
+Penny Wei|Discipline,Achiever,Consistency,Intellection,Belief,Significance,Woo,Futuristic,Arranger,Harmony
+Ryan Sung|Command,Restorative,Competition,Consistency,Learner,Includer,Ideation,Deliberative,Empathy,Adaptability
+Sara Tu|Command,Individualization,Analytical,Arranger,Self-Assurance,Discipline,Learner,Belief,Harmony,Input
+Tom Lien|Woo,Futuristic,Discipline,Analytical,Intellection,Consistency,Developer,Ideation,Adaptability,Strategic
+Una Cho|Deliberative,Input,Maximizer,Woo,Significance,Belief,Activator,Competition,Restorative,Includer`;
+const KF=['core','val','need','blind','tip','work'];
+const EL=RAW_EN.split('\n');
+const RW={};`Achiever|每天都想做完點什麼的人|列清單、一項一項打勾|讓事情穩穩往前推的動能|看得到進度、有東西可以完成|忙完一天很有成就感|空轉一天，什麼都沒做完|永遠在跑的引擎|停不下來的工作狂|Someone who needs to get something done every day|Make lists and tick things off one by one|Steady momentum that keeps work moving|Visible progress and things to finish|The satisfaction of a productive day|A day that goes nowhere|An engine that never idles|Workaholic who can't switch off
+Arranger|很會排兵布陣的人|把人、事、資源重新排一排，找出最順的組合|在混亂中把事情排得更有效率|有彈性、可以隨時調整的空間|同時處理很多事，把它們拼在一起|死板的流程，一步都不能動|樂團指揮，讓每個聲部各就各位|愛改來改去、讓人跟不上|Someone who loves to rearrange the pieces|Shuffle people, tasks and resources until it all fits|A more efficient setup, even when things get messy|Room to adjust on the fly|Juggling lots of moving parts|Rigid processes that can't change|A conductor putting every section in place|Keeps changing the plan and loses people
+Belief|心裡有把尺的人|照自己在乎的價值做決定|讓團隊有方向感、知道為什麼而做|做的事跟自己的價值觀對得上|有意義、能幫到人的工作|只看數字、不問意義的決定|北極星，再怎麼繞都知道往哪走|固執、說不動|Someone with a strong inner compass|Make choices based on what really matters to them|A sense of purpose: why we're doing this|Work that lines up with their values|Meaningful work that helps people|Decisions that ignore the why|A North Star that always shows the way|Stubborn and hard to persuade
+Consistency|講求一視同仁的人|訂清楚的規則，大家照同一套走|公平、可預期的環境|規則透明、對每個人都一樣|大家站在同一條起跑線|有人走後門、被特別對待|天平，兩邊放一樣重|太死板、不懂通融|Someone who treats everyone the same|Set clear rules that apply to everyone|A fair and predictable place to work|Transparent rules applied equally|Everyone starting from the same line|Favouritism and special treatment|A balanced scale|Rigid and unwilling to bend
+Deliberative|先想清楚再出手的人|做決定前先把風險掃過一遍|幫團隊踩煞車、避開地雷|足夠的時間思考和確認|穩穩的、想清楚的決定|被催著倉促決定|探雷器，先替大家掃過路面|太保守、拖拖拉拉|Someone who thinks before acting|Scan for risks before deciding|A safety check that helps the team avoid pitfalls|Time to think things through|Careful, well-considered choices|Being rushed into a decision|A mine detector clearing the path ahead|Too cautious, slows everything down
+Discipline|喜歡規律和秩序的人|排好時程、建立流程，照表操課|準時、穩定、不出錯的執行|清楚的結構和時間表|井井有條、一切在掌握中|臨時變卦、亂成一團|節拍器，穩穩打出節奏|控制狂、缺乏彈性|Someone who loves order and routine|Build schedules and processes, then stick to them|Reliable, on-time, error-free delivery|Clear structure and timelines|Everything organised and under control|Last-minute chaos|A metronome keeping steady time|Control freak with no flexibility
+Focus|眼睛一直盯著終點的人|定好目標，把不相關的事擋在外面|讓團隊不偏離方向、準時到站|明確的目標和優先順序|一路往目標前進的感覺|開會一直離題、目標變來變去|指南針，隨時校正方向|太直線、不顧旁人|Someone who keeps their eyes on the finish line|Set a goal and block out distractions|Keeps the team on track and on time|Clear goals and priorities|Steady progress toward a target|Meetings that drift and moving goalposts|A compass that keeps correcting course|Tunnel vision, ignores others
+Responsibility|說到做到的人|答應的事一定負責到底|讓人放心交辦的可靠感|被信任、自己能做主|把承諾一件件兌現|答應了卻沒做到（不管是自己還是別人）|穩固的錨，風浪再大也不跑|什麼都攬、不會拒絕|Someone who always follows through|Own every commitment until it's done|Peace of mind: you know it'll get done|Trust and ownership|Keeping every promise|Broken promises, theirs or anyone's|An anchor that holds in any storm|Takes on too much, can't say no
+Restorative|看到問題就想修好的人|找出卡住的地方，動手解決|讓壞掉的東西重新運作|有問題可以解、有人需要幫忙|把亂掉的事情救回來|問題擺著沒人處理|修理師傅，哪裡壞了就往哪去|只看到缺點、太負面|Someone who loves fixing what's broken|Find what's stuck and sort it out|Gets broken things working again|Problems to solve|Rescuing a situation that went wrong|Problems left sitting around|A repair technician heading straight to the fault|Only sees what's wrong
+Activator|「好，現在就開始」的人|不等全部想好，先動起來再說|把討論變成行動的推力|可以馬上動手的機會|事情開始動起來的那一刻|一直開會、一直討論卻不做|點火器，一按就啟動|衝太快、沒想清楚|The "let's start now" person|Get moving before every detail is settled|The push that turns talk into action|Chances to act right away|The moment things get going|Endless talk with no action|An ignition switch|Rushes in without thinking
+Command|敢站出來做決定的人|直接說出看法，局面亂了就接手|在關鍵時刻給方向、扛責任|可以主導、說話有份量|把話講清楚、面對面解決|拐彎抹角、遇事不表態|船長，風浪來時站上船頭|太強勢、壓迫感重|Someone who steps up and takes charge|Say it straight and take over when things get messy|Clear direction and ownership when it counts|Room to lead and be heard|Straight talk and facing issues head-on|Beating around the bush|A captain standing at the bow in a storm|Bossy and overbearing
+Communication|很會把話說進人心裡的人|把複雜的想法說成好懂的故事|讓訊息被聽懂、被記住|有舞台、有聽眾|找到剛好的那個說法|說了半天沒人聽懂|說書人，一開口大家就聽進去|話太多、搶話|Someone who makes ideas land|Turn complex ideas into stories people get|Messages people understand and remember|A stage and an audience|Finding just the right words|Talking and nobody getting it|A storyteller everyone tunes in to|Talks too much, hogs the floor
+Competition|想贏、想拿第一的人|拿成績跟別人比，找出怎麼贏|拉高整個團隊的標準和鬥志|清楚的比較基準和排名|贏的感覺|沒有輸贏、做好做壞都一樣|賽跑選手，看到終點線就加速|輸不起、太計較|Someone who plays to win|Measure against others and figure out how to win|Raises the bar and the team's drive|Clear benchmarks and rankings|The feeling of winning|When results don't matter|A runner who speeds up at the finish line|Sore loser, too keyed up about scores
+Maximizer|想把好變成更好的人|找出已經做得不錯的地方，把它推到最好|把團隊的長處放大到卓越|做自己擅長的事、追求品質|跟高手一起把作品磨到發亮|硬補短板、將就了事|珠寶師，把原石磨成鑽石|挑剔、永遠不滿意|Someone who turns good into great|Spot what's already strong and polish it|Takes the team's strengths to excellence|Doing what they're best at, with high standards|Polishing work with other talented people|Fixing weaknesses or settling for "fine"|A jeweller cutting a rough stone into a diamond|Picky, never satisfied
+Self-Assurance|相信自己判斷的人|就算沒人支持，也照自己的判斷走|在不確定的時候給大家定心丸|自己做決定的空間|靠自己的直覺下決定|被別人一直質疑、綁手綁腳|自帶羅盤的旅人|自以為是、不聽建議|Someone who trusts their own judgement|Follow their call, even when others aren't on board|Calm confidence when things are uncertain|Space to make their own decisions|Trusting their gut|Being second-guessed and micromanaged|A traveller with a built-in compass|Arrogant, won't take advice
+Significance|想做出影響力、被看見的人|挑重要、有份量的事情來做|讓團隊目標更有野心、更被看見|被肯定、做的事有影響力|做出讓人記得的成果|默默無聞、做了沒人知道|聚光燈下的表演者|愛出風頭、太在意別人眼光|Someone who wants to make a mark|Go after work that really matters|Bigger ambitions and more visibility for the team|Recognition and real impact|Results people remember|Working unseen and unnoticed|A performer stepping into the spotlight|Attention-seeking, cares too much about image
+Woo|很快就能跟陌生人聊開的人|主動打招呼，把不認識的人變成朋友|幫團隊打開人脈、炒熱氣氛|常常有新的人可以認識|跟新朋友聊開的那一刻|每天都同一群人、圈子越來越小|開門的人，讓大家走進來|只會交際、不夠深入|Someone who can chat with anyone|Say hi first and turn strangers into friends|New connections and a livelier room|New people to meet|That moment a conversation with a stranger clicks|The same small circle every day|The person who opens the door and waves everyone in|Schmoozer, all surface
+Adaptability|隨機應變、活在當下的人|計畫變了就跟著調整，不慌|讓團隊在變動中保持冷靜|有彈性、可以臨場反應|每天都有點不一樣|被綁死的長期計畫|衝浪手，浪怎麼來就怎麼乘|沒計畫、隨便|Someone who goes with the flow|Adjust calmly when plans change|Keeps the team steady when things shift|Flexibility to respond in the moment|Days that aren't all the same|Locked-in long-term plans|A surfer riding whatever wave comes|No plan, too casual
+Connectedness|相信凡事都有關聯的人|把看似無關的人和事連在一起看|讓大家看到自己是更大整體的一部分|做的事有更大的意義|看到彼此之間的連結|只顧自己、各做各的|一張網，每個點都牽動彼此|太玄、不切實際|Someone who sees how everything connects|Link people and events that seem unrelated|Helps people feel part of something bigger|A bigger purpose behind the work|Seeing the links between people|Silos and "not my problem"|A web where every point moves the rest|Too abstract, head in the clouds
+Developer|看得見別人潛力的人|注意到別人一點一點的進步，並且鼓勵他|讓身邊的人越來越強|有人可以帶、看到別人成長|看到別人「做到了」的那一刻|放棄任何一個人|園丁，耐心等每株苗長大|對每個人都太有耐心|Someone who sees potential in people|Notice small steps forward and cheer them on|People around them keep getting better|Someone to help grow|The moment someone "gets it"|Giving up on anyone|A gardener patiently growing every seedling|Too patient with people who aren't improving
+Empathy|很能感受別人心情的人|不用說也感覺得到對方的情緒|讓人覺得被理解、被接住|真誠、能談感受的環境|讓對方覺得「你懂我」|冷冰冰、不管人感受|情緒雷達，訊號再小也收得到|太感性、容易受影響|Someone who feels what others feel|Pick up on emotions without being told|People feel understood and supported|A place where feelings can be talked about|Making someone feel "you get me"|Coldness and ignoring feelings|An emotional radar that catches faint signals|Too emotional, easily swayed
+Harmony|喜歡大家有共識的人|找出彼此同意的地方，避開無謂的爭執|讓團隊順順地合作、少內耗|和氣、務實的討論|大家往同一個方向走|為吵而吵、互不相讓|潤滑油，讓齒輪轉得順|沒主見、怕衝突|Someone who looks for common ground|Find where people agree and skip pointless fights|Smooth teamwork with less friction|Calm, practical discussions|Everyone pulling the same way|Arguing for the sake of it|Oil that keeps the gears turning smoothly|No opinion, avoids conflict
+Includer|不想讓任何人被落下的人|注意到被冷落的人，把他拉進來|讓每個人都覺得自己是團隊的一份子|大家都被接納的團體|圈子越大越好|小圈圈、排擠別人|一張越拉越大的圓桌|太在乎每個人、難做取捨|Someone who makes sure nobody is left out|Notice who's on the outside and bring them in|Everyone feels part of the team|A group where everyone is welcome|Widening the circle|Cliques and leaving people out|A round table that keeps getting bigger|Can't make tough calls because everyone matters
+Individualization|看得見每個人不一樣的人|觀察每個人的特點，用適合他的方式對待|把對的人放在對的位置|把人當成獨立的個體|找出每個人最適合的位子|一套標準套在所有人身上|量身訂做的裁縫師|太多例外、不夠一致|Someone who sees what makes each person unique|Notice each person's quirks and treat them accordingly|Right person, right role|Being treated as an individual|Finding each person's best fit|One-size-fits-all|A tailor making everything to measure|Too many exceptions, inconsistent
+Positivity|走到哪裡都帶來好心情的人|找出值得開心的地方，讓大家打起精神|讓團隊有活力、願意再試一次|輕鬆、正向的氣氛|笑聲和熱情|一直抱怨、愁雲慘霧|陽光，照到哪裡亮到哪裡|太天真、看不到問題|Someone who lifts the mood wherever they go|Find the bright side and get people fired up|Energy and the will to try again|A light, upbeat atmosphere|Laughter and enthusiasm|Constant complaining and gloom|Sunshine brightening every corner|Naive, ignores real problems
+Relator|喜歡跟熟的人深交的人|花時間跟少數人建立真心的關係|讓團隊有信任和真心話|真誠、可以做自己的關係|跟老朋友一起打拼|表面客套、假裝熟|老朋友的那張沙發，坐下就放鬆|小圈圈、慢熟|Someone who goes deep with people they trust|Invest time in a few genuine relationships|Trust and honest conversations|Real relationships where they can be themselves|Working side by side with close friends|Fake friendliness and small talk|An old friend's couch where you can relax|Cliquey, slow to warm up
+Analytical|凡事想問「證據在哪」的人|拆解問題、看數據、找出因果|讓決定有根據、經得起檢驗|資料、事實和合理的邏輯|把事情想得清清楚楚|沒根據的主張和情緒化的決定|偵探，一路追線索到真相|太冷、愛挑毛病|Someone who asks "where's the evidence?"|Break problems down, check the data, find cause and effect|Decisions that hold up to scrutiny|Data, facts and sound logic|Thinking things through clearly|Claims with nothing behind them|A detective following clues to the truth|Cold and nitpicky
+Context|習慣先回頭看的人|了解事情的來龍去脈再往前走|讓團隊不重蹈覆轍|知道事情是怎麼走到今天的|從過去的經驗找答案|不管歷史、一直重新發明輪子|後照鏡，往前開也要看後面|活在過去、不夠向前看|Someone who looks back before moving forward|Learn the backstory before deciding|Keeps the team from repeating old mistakes|Knowing how things got to where they are|Finding answers in past experience|Reinventing the wheel and ignoring history|A rear-view mirror, even while driving forward|Stuck in the past
+Futuristic|總是在想「以後會怎樣」的人|描繪未來的樣子，讓大家看見|給團隊一個值得期待的願景|想像未來的空間|談夢想、談可能性|只看眼前、沒有遠景|望遠鏡，看得到遠方的風景|做白日夢、不切實際|Someone who's always thinking about what's next|Paint a picture of the future so others can see it|A vision worth working toward|Room to imagine|Talking dreams and possibilities|Short-term thinking with no vision|A telescope showing the view ahead|Daydreamer, unrealistic
+Ideation|點子一直冒出來的人|把看似無關的東西接起來，變出新想法|新鮮的觀點和創意|自由發想、不被框住|「啊！原來可以這樣」的瞬間|「我們一直都這樣做」|煙火，一個接一個綻放|天馬行空、不落地|Someone with a constant stream of ideas|Connect unrelated things into something new|Fresh angles and creativity|Freedom to brainstorm|The "oh, we could do it this way!" moment|"We've always done it like this"|Fireworks bursting one after another|Head in the clouds, never lands it
+Input|什麼都想收集起來的人|蒐集資料、文章、東西，覺得總有一天用得上|需要時隨手拿得出來的資料庫|接觸各種新資訊|發現有趣的新東西|資訊被藏起來、問不到答案|百寶箱，要什麼都翻得出來|囤積、資訊太多|Someone who collects everything|Gather info, articles and things "just in case"|A go-to library when you need something|Access to lots of new information|Discovering something interesting|Information being held back|A treasure chest with something for every need|Hoarder, information overload
+Intellection|喜歡自己好好想一想的人|一個人安靜動腦，把事情想得很深|深度、有想法的觀點|安靜思考的時間|有深度的對話|被逼著立刻給答案|深海潛水員，往下潛到別人沒去過的地方|太孤僻、想太多|Someone who loves time to think|Go quiet and think things through deeply|Thoughtful, in-depth perspectives|Quiet time to think|Conversations with real depth|Being pushed for an instant answer|A deep-sea diver going where others don't|Loner, overthinks
+Learner|學新東西就會開心的人|一直找新領域、新技能來學|讓團隊跟上新知、快速上手|一直有東西可以學|從不會到會的過程|一成不變、學不到東西|海綿，什麼都吸得進去|三分鐘熱度、學了不用|Someone who lights up when learning|Keep picking up new skills and topics|Helps the team keep up and ramp up fast|Always something new to learn|Going from not knowing to knowing|Same old, nothing new to learn|A sponge soaking everything up|Dabbler, learns but never uses it
+Strategic|一眼看出最好那條路的人|快速想過各種可能，挑出最可行的方案|在複雜情況中找到出路|可以看全局、提出方案的機會|找到捷徑和更聰明的做法|明知死路還硬走|下棋的人，先看好幾步|太快下結論、不聽解釋|Someone who quickly spots the best route|Run through the options and pick the one that works|A way through complex situations|A view of the big picture|Finding a smarter way|Pushing down a dead end|A chess player thinking several moves ahead|Jumps to conclusions, doesn't explain`.split('\n').forEach(l=>{const a=l.split('|');RW[a[0]]={z:a.slice(1,9),e:a.slice(9,17)}});
+const ST=RAW.split('\n').map((l,i)=>{const a=l.split('|'),b=EL[i].split('|');const s={i,en:a[0],zh:a[1],d:a[2],z:{},e:{}};KF.forEach((k,j)=>{s.z[k]=a[3+j];s.e[k]=b[j]});return s});
+const g=(s,k)=>lang==='en'?s.e[k]:s.z[k];
+const nm=s=>L(s.zh,s.en),nm2=s=>L(`${s.zh} ${s.en}`,`${s.en} ${s.zh}`);
+const EN={};ST.forEach(s=>EN[s.en]=s.i);
+const PPL=TEAM.split('\n').map(l=>{const [n,x]=l.split('|');return{name:n,s:x.split(',').map(e=>EN[e])}}).sort((a,b)=>a.name.localeCompare(b.name));
+const N=PPL.length;
+const F=(a,b)=>[EN[a],EN[b]];
+const FRIC=[[F('Activator','Deliberative'),'一個想現在動，一個想先看清風險。先約好決策期限和風險檢查點。','One wants to move now, the other wants to see the risks first. Agree a decision deadline and a risk checkpoint.'],
+[F('Consistency','Individualization'),'一個重視一致的規則，一個重視個別差異。分開討論「評價標準」和「發展方式」。','One values consistent rules, the other individual differences. Discuss "how we evaluate" separately from "how each person grows".'],
+[F('Command','Harmony'),'一個直說拍板，一個想避免衝突。統率型放慢語氣，和諧型私下先表達意見。','One speaks bluntly and decides, the other avoids conflict. Command softens the tone; Harmony shares views privately first.'],
+[F('Discipline','Adaptability'),'一個要計畫，一個隨機應變。計畫裡留緩衝，變動時說明原因。','One wants a plan, the other goes with the flow. Build buffers into plans and explain why things change.'],
+[F('Focus','Ideation'),'一個要往目標前進，一個想發散新點子。先設發想時段，再收斂回目標。','One drives to the goal, the other branches into new ideas. Set a time box for ideas, then converge on the goal.'],
+[F('Positivity','Analytical'),'一個先看好的一面，一個先找漏洞。先肯定方向，再拿數據討論細節。','One sees the upside first, the other looks for holes. Affirm the direction, then use data for the details.'],
+[F('Woo','Intellection'),'一個在人群中充電，一個要獨處思考。會議外替對方保留思考時間。','One recharges with people, the other needs time alone to think. Protect thinking time outside meetings.'],
+[F('Competition','Includer'),'一個要分輸贏，一個要每個人都被納入。把目標設成團隊對外。','One wants winners and losers, the other wants everyone included. Frame goals as the team against an external target.'],
+[F('Futuristic','Context'),'一個看未來，一個看過去。用過去的經驗支撐未來的提案。','One looks forward, the other looks back. Use past experience to support future proposals.'],
+[F('Achiever','Intellection'),'一個要產出，一個要先想透。約好思考時間和交付時間。','One wants output, the other wants to think it through. Agree time to think and a delivery date.'],
+[F('Maximizer','Restorative'),'一個想放大好的，一個想修好壞的。分工：一個優化強項，一個處理問題。','One amplifies what works, the other fixes what is broken. Split the work: one optimises strengths, one solves problems.'],
+[F('Activator','Discipline'),'一個想立刻開始，一個想先排好流程。先做小試點，再補進流程。','One wants to start now, the other wants the process first. Run a small pilot, then fold it into the process.'],
+[F('Self-Assurance','Harmony'),'一個相信自己的判斷，一個在意大家都同意。決定前留一輪徵詢意見。','One trusts their own judgement, the other wants everyone on board. Add a round of input before deciding.'],
+[F('Command','Empathy'),'一個直接推進，一個先感受對方情緒。重要決定先私下溝通，再公開宣布。','One pushes ahead directly, the other tunes into feelings first. Talk privately before announcing big decisions.'],
+[F('Ideation','Discipline'),'一個點子不斷，一個要照計畫走。新點子先放進待辦，下個週期再排入。','One has endless ideas, the other sticks to the plan. Park new ideas in a backlog for the next cycle.']];
+const SC=[
+[['推新專案、開新局','Launch a new project'],['需要有人提出新點子、看出方向，並且把事情啟動。','You need someone to generate ideas, see the direction and get things moving.'],['Ideation','Strategic','Activator','Futuristic','Command','Maximizer']],
+[['落地執行、追進度','Execute and track progress'],['專案已經定案，需要有人穩定推進、準時交付。','The project is decided; you need someone to drive it steadily and deliver on time.'],['Achiever','Responsibility','Discipline','Focus','Arranger','Consistency']],
+[['數據分析、風險檢查','Data and risk check'],['提案前要驗證、要找證據，或要預先看出風險。','Before a proposal you need validation, evidence, or someone to spot risks early.'],['Analytical','Deliberative','Context','Input','Intellection','Restorative']],
+[['對外溝通、簡報','Presenting and outreach'],['需要有人上台、說服、和外部建立關係。','You need someone to present, persuade and build external relationships.'],['Communication','Woo','Command','Significance','Self-Assurance','Positivity']],
+[['帶新人、做培訓','Onboarding and training'],['需要有人看見潛力、因材施教、陪伴成長。','You need someone who sees potential, tailors the approach and supports growth.'],['Developer','Individualization','Includer','Learner','Empathy','Positivity']],
+[['突發狀況、救火','Firefighting'],['計畫突然被打亂，需要有人臨場調度、解決問題。','Plans just fell apart; you need someone to reorganise on the spot and solve problems.'],['Adaptability','Restorative','Arranger','Command','Activator','Self-Assurance']],
+[['團隊士氣低落','Low team morale'],['需要有人提振能量、照顧情緒、把人拉在一起。','You need someone to lift energy, look after feelings and bring people together.'],['Positivity','Woo','Empathy','Includer','Relator','Harmony']],
+[['給嚴格回饋要特別注意','Handle tough feedback with care'],['這些人對關係和情緒比較敏感。給嚴格回饋時，私下談、先肯定、具體說明，並且給對方消化的時間。','These people are more sensitive to relationships and emotions. Give tough feedback in private, start with what works, be specific, and give them time to process.'],['Harmony','Empathy','Relator','Positivity','Includer','Significance']]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const chip=(i,rank,o,hl)=>{const s=ST[i];return`<span class="chip${o?' o':''}${hl?' hl':''}" data-d="${s.d}" data-si="${i}" title="${L(s.en,s.zh)}">${rank?`<i>${rank}</i>`:''}${nm(s)}</span>`};
+const top=(p,n=5)=>p.s.slice(0,n);
+const cnt=arr=>{const c={E:0,I:0,R:0,S:0};arr.forEach(x=>c[ST[x].d]++);return c};
+const holders=i=>PPL.map(p=>({p,r:p.s.indexOf(i)})).filter(o=>o.r>=0).sort((a,b)=>a.r-b.r);
+const list=a=>lang==='en'?a.join(', '):a.join('、');
+const st={me:Math.max(0,PPL.findIndex(p=>p.name==='Alex Chen')),mate:0,dom:'',sc:0,sel:null,q:'',fp:'',fs:''};
+let sv;try{sv=JSON.parse(localStorage.getItem('tsm')||'{}')}catch(e){sv={}}
+if(sv.me!=null&&PPL[sv.me])st.me=sv.me;
+if(sv.lang==='en')lang='en';
+st.mate=st.me===0?1:0;
+const save=()=>{try{localStorage.setItem('tsm',JSON.stringify({me:st.me,lang}))}catch(e){}};
+$('meSel').innerHTML=PPL.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
+const mateOpts=()=>{$('mateSel').innerHTML=PPL.map((p,i)=>i===st.me?'':`<option value="${i}">${esc(p.name)}</option>`).join('');$('mateSel').value=st.mate};
+const statics=[...document.querySelectorAll('[data-en]')];statics.forEach(e=>e.dataset.zh=e.textContent);
+
+function overview(){const me=PPL[st.me];
+$('sub').textContent=L(`${N} 位成員的 CliftonStrengths 前 10 項，依你的角度整理。`,`CliftonStrengths top 10 for ${N} team members, seen from your point of view.`);
+const all=[];PPL.forEach(p=>all.push(...p.s));const c=cnt(all),tot=all.length;
+const t5=[];PPL.forEach(p=>t5.push(...top(p)));const c5=cnt(t5);
+const lead=DK.slice().sort((a,b)=>c[b]-c[a]);
+$('ovTitle').textContent=L(`這是一個以${dn(lead[0])}為主的團隊`,`A team led by ${dn(lead[0])}`);
+const freq=ST.map(s=>({s,n:holders(s.i).length})).sort((a,b)=>b.n-a.n||a.s.i-b.s.i);
+const rare=freq.filter(f=>f.n<=2);const pc=d=>Math.round(c[d]/tot*100);
+$('ovLead').innerHTML=[[`${dn(lead[0])}佔 ${pc(lead[0])}%，${dn(lead[3])}只有 ${pc(lead[3])}%`,`${dn(lead[0])} ${pc(lead[0])}%, ${dn(lead[3])} only ${pc(lead[3])}%`,'領域比例','Domain mix'],
+[list(freq.slice(0,3).map(f=>`${f.s.zh}（${f.n} 人）`)),list(freq.slice(0,3).map(f=>`${f.s.en} (${f.n})`)),'最常見','Most common'],
+[`${list(rare.map(f=>f.s.zh))}，需要時要刻意找人補位`,`${list(rare.map(f=>f.s.en))}. Look for it deliberately when needed`,'很少見','Rare here']].map(x=>`<li><small>${L(x[2],x[3])}</small><span>${L(x[0],x[1])}</span></li>`).join('');
+const mx=freq[0].n;
+const n1={E:0,I:0,R:0,S:0};PPL.forEach(p=>n1[ST[p.s[0]].d]++);
+$('doms').innerHTML=DK.map(d=>`<div class="domc"><div class="dom" data-d="${d}">${dn(d)}<strong>${pc(d)}%</strong><span class="small">${L('佔全隊所有前 10 名的比例','of all top-10 strengths on the team')}<br>${L(`${n1[d]} 人的第 1 名在這個領域`,`${n1[d]} ${n1[d]===1?'person has':'people have'} their #1 here`)}</span></div>
+${freq.filter(f=>f.s.d===d).map(f=>{const n5=holders(f.s.i).filter(o=>o.r<5).length;return`<div class="fr${(r=>r<0?'':r<5?' me5':' me10')(me.s.indexOf(f.s.i))}" data-i="${f.s.i}" role="button" tabindex="0"><div class="frt"><b>${nm(f.s)}</b><span class="en">${L(f.s.en,f.s.zh)}</span><em title="${L(`${f.n} 人排在個人前 10，其中 ${n5} 人在前 5`,`${f.n} people have it in their top 10, ${n5} in their top 5`)}">${f.n}<small>${L(' 人','')}</small></em></div><div class="bar"><i style="width:${n5/mx*100}%;background:var(--${d})"></i><i style="width:${(f.n-n5)/mx*100}%;background:color-mix(in srgb,var(--${d}) 35%,var(--bg))"></i></div></div>`}).join('')}</div>`).join('');
+const mine=me.s.map((i,k)=>({i,k,n:holders(i).length}));
+const uniq=mine.filter(o=>o.n<=4),comm=mine.filter(o=>o.n>=10);
+const mc=cnt(top(me,10)),myT=me.s.length;
+const others=PPL.filter(p=>p!==me);
+const sim=others.map(p=>({p,sh:p.s.filter(x=>me.s.includes(x))})).sort((a,b)=>b.sh.length-a.sh.length);
+const low=DK.slice().sort((a,b)=>(mc[a]/myT-c[a]/tot)-(mc[b]/myT-c[b]/tot))[0];
+const high=DK.slice().sort((a,b)=>(mc[b]/myT-c[b]/tot)-(mc[a]/myT-c[a]/tot))[0];
+const fill=others.map(p=>({p,n:cnt(top(p,5))[low]})).filter(o=>o.n>=2).sort((a,b)=>b.n-a.n).slice(0,4);
+const lowSim=sim.slice(-3).reverse();
+const nm1=n=>esc(n.split(' ')[0]);
+$('mePos').innerHTML=`<div class="pos-l"><h2>${L(`${esc(me.name)} 在團隊中的位置`,`Where ${esc(me.name)} sits in the team`)}</h2>
+<p>${me.s.map((i,k)=>chip(i,k+1,k>=5)).join(' ')}</p>
+<h3 style="margin-top:18px">${L('你的領域分布 vs 團隊平均','Your domain mix vs. the team')}</h3>
+<div class="cmpg">${DK.map(d=>{const m=Math.round(mc[d]/myT*100),t=Math.round(c[d]/tot*100);return`<div class="cmp"><b>${dn(d)}</b><span><i style="width:${m}%;background:var(--${d})"></i><u style="left:${t}%"></u></span><em>${m}%</em></div>`}).join('')}</div>
+<p class="small mute">${L('色條是你，黑線是團隊平均。','Bar = you, line = team average.')}</p></div>
+<div class="pos-r">
+<p>${L(`你比團隊更偏<b>${dn(high)}</b>，比較少<b>${dn(low)}</b>。`,`You lean more toward <b>${dn(high)}</b> than the team, and less toward <b>${dn(low)}</b>.`)}</p>
+${uniq.length?`<h3>${L('你的稀有優勢','Your rare strengths')}</h3><ul>${uniq.map(o=>`<li>${chip(o.i)} ${L(`全隊只有 ${o.n} 人。${g(ST[o.i],'val')}，這是你最能補位團隊的地方。`,`Only ${o.n} on the team. ${g(ST[o.i],'val')}: this is where you add the most.`)}</li>`).join('')}</ul>`:''}
+${comm.length?`<h3>${L('你的共同語言','Common ground')}</h3><p>${L(`${list(comm.map(o=>`${ST[o.i].zh}（${o.n} 人）`))}和很多人一樣，容易建立默契。但大家也會一起放大同樣的盲點，例如${g(ST[comm[0].i],'blind')}。`,`You share ${list(comm.map(o=>`${ST[o.i].en} (${o.n})`))} with many teammates, which builds easy rapport, but the team may also amplify the same blind spot together, e.g. ${g(ST[comm[0].i],'blind').toLowerCase()}.`)}</p>`:''}
+<h3>${L('跟你最像的人','Most like you')}</h3><p>${sim.slice(0,3).map(o=>`${esc(o.p.name)} <span class="small mute">${L(`共 ${o.sh.length} 項`,`${o.sh.length} shared`)}</span>`).join(L('、',', '))}${L('。','. ')}${L('合作容易有默契，但做決定時記得找不同的觀點。','Easy to work with, but seek out different views when deciding.')}</p>
+<h3>${L('跟你最不一樣的人','Most different from you')}</h3><p>${lowSim.map(o=>`${esc(o.p.name)} <span class="small mute">${L(`共 ${o.sh.length} 項`,`${o.sh.length} shared`)}</span>`).join(L('、',', '))}${L('。','. ')}${L('看事情的角度不同，最能幫你看到盲區，溝通時多說明你的想法。','They see things differently and can cover your blind spots; explain your thinking more.')}</p>
+${fill.length?`<h3>${L(`${dn(low)}可以借重誰`,`Who to lean on for ${dn(low)}`)}</h3><p>${fill.map(o=>`${esc(o.p.name)} <span class="small mute">${L(`前 5 有 ${o.n} 項`,`${o.n} in top 5`)}</span>`).join(L('、',', '))}</p>`:''}
+</div>`;
+}
+const IC={val:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',need:'<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>',blind:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>',tip:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',work:'<path d="M7 11l3-3 3 2 4-4"/><path d="M3 12l4 4 3-1 4 4 7-7"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const FMT=[['我是','I am','狀態'],['我會','I tend to','行為'],['我能帶來','I bring','貢獻'],['我需要','I need','需求'],['我喜歡','I love','價值觀'],['我討厭','I can\'t stand','價值觀'],['比喻','Picture this',''],['容易被誤會成','Can be mislabelled as','']];
+function showWho(i){const s=ST[i],h=holders(i),me=PPL[st.me],mr=me.s.indexOf(i);
+const h5=h.filter(o=>o.r<5),h10=h.filter(o=>o.r>=5);
+const pp=(a,o)=>a.map(x=>`<span class="pp${o?' o':''}${x.p===me?' me':''}">${esc(x.p.name)}<i>#${x.r+1}</i></span>`).join('');
+const tile=(z,e,k)=>`<div class="tile"><div class="tl">${ico(k)}<b>${L(z,e)}</b></div><p>${g(s,k)}</p></div>`;
+$('who').innerHTML=`<div class="pophd" style="--c:var(--${s.d})"><div><span class="small">${dn(s.d)}${mr>=0?L(` · 你的第 ${mr+1} 名`,` · your #${mr+1}`):''}</span><h2>${nm2(s)}</h2><p class="quote">${g(s,'core')}</p></div><button id="whoX" aria-label="close">✕</button></div>
+<div class="popbd" style="--c:var(--${s.d})">
+<div class="fmt">${FMT.map((f,k)=>`<div class="fr2${k===7?' lbl':''}"><span class="fl">${L(f[0],f[1])}${lang==='zh'&&f[2]?`<small>（${f[2]}）</small>`:''}</span><span class="fv">${(lang==='zh'?RW[s.en].z:RW[s.en].e)[k]}</span></div>`).join('')}</div>
+<div class="callout"><div class="tl">${ico('work')}<b>${L('和這樣的人合作','Working with someone like this')}</b></div><p>${g(s,'work')}</p></div>
+<div class="tcount"><h3>${L('團隊裡誰有這項','Who on the team has it')}</h3><span><b>${h.length}</b> / ${N}</span></div>
+<div class="tbar"><i style="width:${h5.length/N*100}%;background:var(--c)"></i><i style="width:${h10.length/N*100}%;background:color-mix(in srgb,var(--c) 35%,var(--bg))"></i></div>
+${h.length?`<p class="small mute" style="margin:10px 0 6px">${L('排在個人前 5','In their own top 5')}（${h5.length}）</p><div class="pps">${pp(h5)||'—'}</div><p class="small mute" style="margin:12px 0 6px">${L('排在個人第 6–10 名','At their own #6–10')}（${h10.length}）</p><div class="pps">${pp(h10,1)||'—'}</div>`:`<p class="mute">${L('團隊裡沒有人把它排在前 10。','No one on the team has it in their top 10.')}</p>`}</div>`;
+const d=$('who');try{d.showModal()}catch(e){d.setAttribute('open','')}}
+$('who').addEventListener('click',e=>{if(e.target.id==='toPair'){st.mate=+e.target.dataset.i;try{$('who').close()}catch(x){$('who').removeAttribute('open')}location.hash='pair';pair();window.scrollTo(0,0);return}if(e.target.id==='whoX'||e.target===$('who')){try{$('who').close()}catch(x){$('who').removeAttribute('open')}}});
+$('doms').addEventListener('click',e=>{const r=e.target.closest('.fr');if(r)showWho(+r.dataset.i)});
+$('doms').addEventListener('keydown',e=>{const r=e.target.closest('.fr');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showWho(+r.dataset.i)}});
+
+function people(){
+$('filters').innerHTML=`<select id="fp" aria-label="person"><option value="">${L('所有夥伴','All teammates')}</option>${PPL.map((p,i)=>({p,i})).sort((a,b)=>a.p.name.localeCompare(b.p.name)).map(({p,i})=>`<option value="${i}"${st.fp===String(i)?' selected':''}>${esc(p.name)}</option>`).join('')}</select>`+[['',L('全部','All')],...DK.map(d=>[d,L(dn(d)+'為主',dn(d)+'-led')])].map(([d,l])=>`<button data-d="${d}" class="${st.dom===d?'on':''}">${l}</button>`).join('');
+drawCards()}
+function dna(p,cls){const G=12,T=14,P=8,W1=P*2+9*G+4,W2=P*2+23*G+4,hx=(x,w)=>`<polygon points="${x},25 ${x+T},4 ${x+T+w},4 ${x+2*T+w},25 ${x+T+w},46 ${x+T},46" fill="none" stroke="#c2c4c9" stroke-width="3" stroke-linejoin="round"/>`;
+const x1=2,x2=x1+T+W1;let bars='';p.s.forEach((x,k)=>{const s=ST[x];bars+=`<rect x="${x1+T+P+k*G}" y="11" width="4" height="28" rx="1" fill="var(--${s.d})"><title>${k+1}. ${s.zh} ${s.en}</title></rect>`});
+for(let k=0;k<24;k++)bars+=`<rect x="${x2+T+P+k*G}" y="11" width="4" height="28" rx="1" fill="#d5d7dc"/>`;
+return`<svg class="dna ${cls||''}" viewBox="0 0 ${x2+2*T+W2+2} 50" role="img" aria-label="${L('前 10 項優勢領域分布','Top 10 by domain')}">${hx(x1,W1)}${hx(x2,W2)}${bars}</svg>`}
+function drawCards(){const me=PPL[st.me],q=st.q.trim().toLowerCase();
+const ls=PPL.map((p,i)=>({p,i})).filter(({p})=>{if(st.dom){const c=cnt(top(p,5));const m=Math.max(...Object.values(c));if(c[st.dom]!==m)return false}
+if(st.fp!==''&&PPL[+st.fp]!==p)return false;return true});
+$('cards').innerHTML=ls.map(({p,i})=>{const c=cnt(p.s);const same=p.s.filter(x=>me.s.includes(x));
+return`<article class="person click" data-pair="${i}" role="button" tabindex="0"><h3>${esc(p.name)}${i!==st.me?`<span class="small go">${L('認識他 →','Get to know →')}</span>`:`<span class="small mute">${L('這是你','You')}</span>`}</h3>
+${dna(p,'sm')}
+<div>${p.s.map((x,k)=>chip(x,k+1,k>=5,i!==st.me&&me.s.includes(x))).join(' ')}</div>
+${i!==st.me?`<p class="small mute" style="margin:0">${L(`和你共有 ${same.length} 項`,`${same.length} shared with you`)}${same.length?L('：',': ')+list(same.map(x=>nm(ST[x]))):''}</p>`:''}</article>`}).join('')||`<p class="mute">${L('沒有符合的成員。','No matching members.')}</p>`}
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.dom=b.dataset.d;people()}});
+$('filters').addEventListener('change',e=>{if(e.target.id==='fp'||e.target.id==='fs'){st[e.target.id]=e.target.value;drawCards()}});
+const goPair=b=>showPerson(+b.dataset.pair);
+function showPerson(i){const p=PPL[i],me=PPL[st.me],same=p.s.filter(x=>me.s.includes(x)),c=cnt(top(p,5));const lead=DK.slice().sort((x,y)=>c[y]-c[x])[0];
+$('who').innerHTML=`<div class="pophd" style="--c:var(--${lead})"><div><h2>${esc(p.name)}</h2><span class="small">${L(`以${dn(lead)}為主`,`${dn(lead)}-led`)}</span></div><button id="whoX" aria-label="close">✕</button></div>
+<div class="popbd">${dna(p,'md')}<p>${p.s.map((x,k)=>chip(x,k+1,k>=5)).join(' ')}</p>
+<h3>${L('他是怎樣的人','What they are like')}</h3><ul>${top(p,5).map(x=>`<li>${chip(x)} ${g(ST[x],'core')}</li>`).join('')}</ul>
+<h3>${L('怎麼和他相處、激勵他','How to work with and motivate them')}</h3><ul>${top(p,5).map(x=>`<li>${g(ST[x],'work')}</li>`).join('')}</ul>
+<h3>${L('他需要的','What they need')}</h3><p>${list(top(p,3).map(x=>g(ST[x],'need')))}</p>
+<h3>${L('可能的盲點','Possible blind spots')}</h3><p>${list(top(p,3).map(x=>g(ST[x],'blind')))}</p>
+${i!==st.me?`<p style="margin-top:16px"><button id="toPair" data-i="${i}" class="on">${L('看你們的合作方式 →','See how you two work together →')}</button></p>`:''}</div>`;
+const d=$('who');try{d.showModal()}catch(e){d.setAttribute('open','')}}
+$('cards').addEventListener('click',e=>{if(e.target.closest('[data-si]'))return;const b=e.target.closest('[data-pair]');if(b)goPair(b)});
+document.addEventListener('click',e=>{const c=e.target.closest('.chip[data-si]');if(!c)return;e.preventDefault();if(c.closest('#meBoard')){const t=$('mc-'+c.dataset.si);if(t){t.scrollIntoView({behavior:'smooth',block:'start'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}showWho(+c.dataset.si)});
+$('cards').addEventListener('keydown',e=>{const b=e.target.closest('[data-pair]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goPair(b)}});
+
+function lane(p,d){const c=p.s.map((x,k)=>({x,k})).filter(o=>ST[o.x].d===d);const n5=c.filter(o=>o.k<5).length;return`<div class="lane"><b>${esc(p.name)}<span class="ln">${L(`前 5 有 ${n5} 項，前 10 有 ${c.length} 項`,`${n5} in top 5, ${c.length} in top 10`)}</span></b>${c.map(o=>chip(o.x,o.k+1,o.k>=5)).join(' ')||'<span class="small mute">—</span>'}</div>`}
+function pair(){mateOpts();const a=PPL[st.me],b=PPL[st.mate];
+$('pairTitle').textContent=a.name;
+const ca=cnt(top(a)),cb=cnt(top(b));
+$('board').innerHTML=DK.map(d=>`<div class="col" data-d="${d}"><h3>${dn(d)}</h3>${lane(a,d)}${lane(b,d)}</div>`).join('');
+const ta=top(a),tb=top(b),same=a.s.filter(x=>b.s.includes(x));
+const fr=FRIC.filter(([[x,y]])=>(ta.includes(x)&&tb.includes(y))||(ta.includes(y)&&tb.includes(x)));
+const comp=DK.filter(d=>Math.abs(ca[d]-cb[d])>=2).map(d=>{const w=esc(ca[d]>cb[d]?a.name:b.name);return`<li>${L(`<b>${dn(d)}</b>：${w}明顯比較強，這類工作可以由他多承擔。`,`<b>${dn(d)}</b>: ${w} is clearly stronger here and can take on more of this work.`)}</li>`});
+const gap=DK.filter(d=>ca[d]+cb[d]===0).map(d=>`<li>${L(`兩人前 5 項都沒有<b>${dn(d)}</b>，這類工作要找第三人或用流程補上。`,`Neither has <b>${dn(d)}</b> in their top 5; bring in a third person or a process for it.`)}</li>`);
+const bn=esc(b.name);
+const sc=p=>{const o={};DK.forEach(d=>o[d]=0);p.s.forEach((x,k)=>o[ST[x].d]+=k<5?2:1);return o};const sa=sc(a),sb=sc(b);
+const split=DK.map(d=>{const w=sa[d]===sb[d]?null:(sa[d]>sb[d]?a:b);const ws=w?w.s.filter(x=>ST[x].d===d).slice(0,3):[];return`<li><b>${dn(d)}</b>${L('：',': ')}${w?`${esc(w.name)} ${L('可以主導','can lead')} ${ws.map(x=>chip(x)).join(' ')}`:L('兩人差不多，可以一起分擔','about even; share it')}</li>`}).join('');
+$('pairBox').innerHTML=`<div class="box"><h3>${L('分工建議','How to split the work')}</h3><p class="small mute">${L('依兩人在各領域的優勢多寡（前 5 算 2 分，6–10 算 1 分）。','Based on who has more strengths in each domain (top 5 = 2 pts, 6–10 = 1 pt).')}</p><ul>${split}</ul></div>
+<div class="box"><h3>${L(`${bn} 可能怎麼看你`,`How ${bn} may see you`)}</h3><p class="small mute">${L('你的前 3 項優勢用過頭時，對方可能感受到的樣子。','How your top 3 strengths can come across when overused.')}</p><ul>${top(a,3).map(x=>`<li>${chip(x)} ${g(ST[x],'blind')}${L('。','.')} <span class="mute">${L('可以這樣調整','Try')}${L('：',': ')}${g(ST[x],'tip')}</span></li>`).join('')}</ul></div>
+
+<div class="box"><h3>${L('可能的摩擦點','Possible friction')}</h3>${fr.length?`<ul>${fr.map(([[x,y],z,e])=>`<li>${chip(x)} × ${chip(y)}<br>${L(z,e)}</li>`).join('')}</ul>`:`<p class="mute">${L('兩人的前 5 項沒有常見的對立組合。','No common tension pairs in their top 5s.')}</p>`}
+${same.length?`<p style="margin-top:12px"><b>${L('共同優勢（前 10）','Shared strengths (top 10)')}</b><br>${same.map(x=>chip(x)).join(' ')}</p><p class="small">${L(`容易有默契，但也會一起放大同樣的盲點，例如：${g(ST[same[0]],'blind')}。`,`Easy rapport, but you may amplify the same blind spot, e.g. ${g(ST[same[0]],'blind').toLowerCase()}.`)}</p>`:`<p class="small" style="margin-top:12px">${L('前 10 項沒有任何共同優勢，看事情的角度很不同，正好可以互補，但溝通時要多說明自己的想法。','No shared strengths in the top 10. You see things very differently, which can complement well, but explain your thinking more.')}</p>`}</div>
+<div class="box"><h3>${L('互補和缺口','Complements and gaps')}</h3>${comp.length||gap.length?`<ul>${comp.join('')}${gap.join('')}</ul>`:`<p class="mute">${L('兩人的領域分布接近，分工時可以依各自的第 1、2 名優勢來分。','Similar domain mix; split work by each person\'s #1 and #2 strengths.')}</p>`}</div>`}
+$('mateSel').addEventListener('change',()=>{st.mate=+$('mateSel').value;pair()});
+
+
+function mePage(){const a=PPL[st.me];$('meTitle').textContent=L(`${a.name} 的前 10 項優勢`,`${a.name}'s top 10 strengths`);
+const c5=cnt(top(a,5)),c10=cnt(a.s);$('meDna').innerHTML=`${dna(a,'lg')}<div class="dnal"><span>${L('前 10 名','Top 10')}</span><span>${L('第 11–34 名（未列出）','#11–34 (not shown)')}</span></div><div class="dnak">${DK.map(d=>`<span><i style="background:var(--${d})"></i>${dn(d)} ${c10[d]}</span>`).join('')}</div>`;$('meBoard').innerHTML=DK.map(d=>`<div class="col" data-d="${d}"><h3>${dn(d)}<span class="small mute">${L(`前 5 有 ${c5[d]} 項，前 10 有 ${c10[d]} 項`,`${c5[d]} in top 5, ${c10[d]} in top 10`)}</span></h3>${lane(a,d)}</div>`).join('');
+const lb=[['價值','Value','val'],['需要','Needs','need'],['盲點','Blind spot','blind'],['建議','Tip','tip']];
+$('meCards').innerHTML=a.s.map((x,k)=>{const s=ST[x];return`<article class="card" id="mc-${x}" style="--c:var(--${s.d})"><h3>${k+1}. ${nm2(s)} <span class="small mute">${dn(s.d)}</span></h3><p class="mute">${g(s,'core')}</p><dl>${lb.map(([z,e,f])=>`<dt>${L(z,e)}</dt><dd>${g(s,f)}</dd>`).join('')}</dl></article>`}).join('')}
+
+function lib(){$('lib').innerHTML=DK.map(d=>`<div class="libc"><div class="dom" data-d="${d}">${dn(d)}<span class="small" style="display:block">${ST.filter(s=>s.d===d).length} ${L('項','strengths')}</span></div>${ST.filter(s=>s.d===d).map(s=>{const h=holders(s.i);return`<button class="sc" data-lib="${s.i}" style="--c:var(--${d})"><span class="scn">${nm(s)}<em>${L(s.en,s.zh)}</em></span><span class="scc">${(lang==='zh'?RW[s.en].z:RW[s.en].e)[0]}</span><span class="sct">${L(`團隊 ${h.length} 人`,`${h.length} on the team`)}</span></button>`}).join('')}</div>`).join('')}
+$('lib').addEventListener('click',e=>{const b=e.target.closest('[data-lib]');if(b)showWho(+b.dataset.lib)});
+
+function about(){
+const STA=[['1999','年推出','launched'],['177','組題目，每題 20 秒','question pairs, 20 s each'],['34','項才幹主題','talent themes'],['3,800 萬+','人做過','people have taken it']];
+$('aboutBox').innerHTML=`<div class="abt"><div><p class="eyb">${L('關於這份測驗','About the assessment')}</p><h2>CliftonStrengths</h2>
+<p>${L('CliftonStrengths（舊稱 StrengthsFinder）是 Gallup（蓋洛普）推出的線上測驗。心理學家 Don Clifton 當年問：「如果我們研究人哪裡做對了，而不是哪裡出錯，會怎樣？」他花了數十年研究各行各業表現傑出的人，整理成 34 項才幹主題。','CliftonStrengths (formerly StrengthsFinder) is an online assessment from Gallup. Psychologist Don Clifton asked: "What would happen if we studied what is right with people versus what\'s wrong with people?" He spent decades studying top performers across many fields and described their patterns as 34 talent themes.')}</p>
+</div>
+<div class="stats">${STA.map(x=>`<div><b>${x[0]}</b><span>${L(x[1],x[2])}</span></div>`).join('')}</div></div>`}
+function intro(){const me=PPL[st.me],s1=ST[me.s[0]];
+const DD={E:['讓事情發生、落地完成。','Make things happen and get them done.'],I:['對外發聲、說服並帶動他人。','Take charge, speak up and bring others along.'],R:['凝聚團隊，讓整體大於個人總和。','Hold the team together so it is greater than the sum of its parts.'],S:['吸收並分析資訊，幫助做出更好的決定。','Absorb and analyse information to make better decisions.']};
+const RD=[['看前 5，不只看第 1','Look at your top 5, not just #1','前 5 名最常主導你怎麼想、怎麼做；第 6–10 名在特定情境才會出現。','Your top 5 shape most of how you think and act; #6–10 show up in certain situations.'],
+['排名後面不是弱點','A low rank is not a weakness','只代表比較不自然、比較耗能，不代表做不到。','It just comes less naturally and takes more energy; it does not mean you can\'t do it.'],
+['看組合，不看單一項','Read the combination','同樣有「溝通」，搭配「統率」和搭配「體諒」，表現會很不一樣。','Communication paired with Command looks very different from Communication paired with Empathy.'],
+['好的一面和用過頭的一面','The balcony and the basement','每項優勢用得好時是資產，用過頭就會變盲點。重點是調整用量，而不是壓抑它。','Every strength is an asset when used well and a blind spot when overused. Adjust the dial; don\'t switch it off.']];
+const STEPS=[['overview','團隊總覽','Team overview','看看團隊整體偏向哪個領域，以及你在其中的位置。','See which domains the team leans toward, and where you sit.'],
+['me','我的優勢','My strengths','讀懂自己的前 10 項：價值、需要、盲點和建議。','Understand your top 10: value, needs, blind spots and tips.'],
+['people','認識夥伴','Know your teammates','了解每位夥伴是怎樣的人、怎麼讓他發揮。','Learn who each teammate is and how to bring out their best.'],
+['pair','合作方式','Working together','選一位夥伴，看你們怎麼分工、哪裡可能卡住。','Pick a teammate to see how to split work and where you may clash.']];
+const PR=[['不貼標籤','No labels','優勢描述的是傾向，不是框框。說「他有理念」，不要說「他就是個理念型的人」。','Strengths describe tendencies, not boxes.'],
+['不用於評估','Not for evaluation','不作為績效、任用或升遷的依據。','Never use this for performance reviews, hiring or promotion.'],
+['多問少判斷','Ask before you judge','看到不同的優勢時，先好奇「這對他來說怎麼運作？」','When you see a different strength, ask how it works for them before judging.']];
+const FX=[['才幹','Talent','天生最自然的思考、感受和行為模式','Your most natural patterns of thinking, feeling and behaving'],['投入','Investment','練習、學習新知、累積經驗','Practice, knowledge and experience'],['優勢','Strength','能穩定做出好表現的能力','The ability to perform well, consistently']];
+const sec=(t,e,sub,sube,body)=>`<section class="isec"><div class="isl"><h2>${L(t,e)}</h2><p>${L(sub,sube)}</p></div><div class="isr">${body}</div></section>`;
+$('introBox').innerHTML=`<div class="hero2"><div class="fx2">${FX.map((f,i)=>`<div class="fxt${i===2?' end':''}"><b>${L(f[0],f[1])}${lang==='zh'?`<small class="fxe">${f[1]}</small>`:''}</b><span>${L(f[2],f[3])}</span></div>${i<2?`<em>${i?'=':'×'}</em>`:''}`).join('')}</div>
+<ul class="herol">${[['CliftonStrengths 測的是你的「才幹」。','CliftonStrengths measures your talents.'],['才幹經過投入，才會變成優勢。','Talent plus investment becomes strength.'],['34 項沒有好壞，只看適不適合當下的情境。','None of the 34 is better than another. It\'s all about fit.']].map(x=>`<li>${L(x[0],x[1]).split(/(?<=，|\. )/).map(c=>`<span class="ib">${c}</span>`).join('')}</li>`).join('')}</ul></div>
+${sec('四大領域','The four domains','34 項優勢分成四類，代表為團隊貢獻的四種方式。','The 34 strengths fall into four ways of contributing to a team.',`<div class="doms4">${DK.map(d=>`<div class="dom" data-d="${d}"><b>${dn(d)}${lang==='zh'?`<small class="dme">${DOMN[d][1]}</small>`:''}</b><span>${L(...DD[d])}</span><span class="small">${ST.filter(s=>s.d===d).map(nm).join(L('、',', '))}</span></div>`).join('')}</div>`)}
+${sec('怎麼看自己的結果','How to read your results','四個重點，加上用你自己的第 1 名舉例。','Four points, with your own #1 as an example.',`<div class="rd2">${RD.map((r,i)=>`<div class="rdc"><i>${i+1}</i><div><h3>${L(r[0],r[1])}</h3><p>${L(r[2],r[3])}</p></div></div>`).join('')}</div>
+<div class="bb" style="--c:var(--${s1.d})"><div class="bbh">${chip(s1.i,1)}<span>${L('你的第 1 名，用得好和用過頭的樣子','Your #1, at its best and when overused')}</span></div>
+<div class="bbg"><div class="up"><b>${L('好的一面','Balcony')}</b><p>${g(s1,'val')}</p></div><div class="down"><b>${L('用過頭的一面','Basement')}</b><p>${g(s1,'blind')}</p></div><div><b>${L('怎麼調整','How to adjust')}</b><p>${g(s1,'tip')}</p></div></div></div>`)}
+${sec('怎麼用這個網站','How to use this site','建議照這個順序看。','We suggest this order.',`<ol class="path">${STEPS.map((x,i)=>`<li><a href="#${x[0]}"><i>${i+1}</i><span><b>${L(x[1],x[2])} →</b><small>${L(x[3],x[4])}</small></span></a></li>`).join('')}</ol>`)}
+${sec('使用原則','Ground rules','看別人的優勢時，請記得這三件事。','Keep these in mind when looking at others.',`<div class="rules">${PR.map(r=>`<div><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><h3>${L(r[0],r[1])}</h3><p>${L(r[2],r[3])}</p></div>`).join('')}</div>`)}`}
+function render(){document.documentElement.lang=L('zh-Hant','en');document.title=L('Demo Team 優勢地圖','Demo Team Strengths Map');
+statics.forEach(e=>e.textContent=lang==='en'?e.dataset.en:e.dataset.zh);
+$('lzh').classList.toggle('on',lang==='zh');$('len').classList.toggle('on',lang==='en');$('lzh').setAttribute('aria-pressed',lang==='zh');$('len').setAttribute('aria-pressed',lang==='en');
+$('meSel').value=st.me;about();intro();overview();people();pair();mePage();lib()}
+$('meSel').addEventListener('change',()=>{st.me=+$('meSel').value;if(st.mate===st.me)st.mate=(st.me+1)%N;save();render()});
+$('lzh').addEventListener('click',()=>{lang='zh';save();render()});
+$('len').addEventListener('click',()=>{lang='en';save();render()});
+const V=['start','overview','people','pair','me','library'];
+function route(){const h=(location.hash||'#start').slice(1),v=V.includes(h)?h:'start';window.scrollTo(0,0);document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+window.addEventListener('hashchange',route);
+render();route();
+}
+</script>
+</body>
+</html>
