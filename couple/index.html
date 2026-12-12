@@ -234,10 +234,10 @@ nav a.on{border-image:linear-gradient(90deg,#7b2481 0 25%,#e97200 0 50%,#0070cd 
 <div class="note" data-en="Based on both people's CliftonStrengths 34 results, to help two people understand each other. Every strength has value; these are tendencies, not labels. Not an official Gallup resource.">依兩人的 CliftonStrengths 34 項結果整理，讓兩個人更了解彼此。每項優勢都有價值，描述的是傾向，不是標籤。非 Gallup 官方資料。</div>
 <header class="band"><div class="wrap">
   <div class="top">
-    <div><h1>Elvin <span class="x">×</span> Marco <span data-en="Strengths, side by side">優勢對看</span></h1><p class="mute" data-en="Two full CliftonStrengths 34 profiles: where you meet, where you differ, and how to love each other well.">兩個人的完整 34 項：哪裡相像、哪裡不同、怎麼對彼此好。</p></div>
+    <div><h1><span id="nE"></span> <span class="x">×</span> <span id="nM"></span> <span data-en="Strengths, side by side">優勢對看</span></h1><p class="mute" data-en="Two full CliftonStrengths 34 profiles: where you meet, where you differ, and how to love each other well.">兩個人的完整 34 項：哪裡相像、哪裡不同、怎麼對彼此好。</p></div>
     <div class="f" style="display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px"><span data-en="Language">語言</span><div style="display:flex;gap:4px"><button id="lzh" class="on">中文</button><button id="len">EN</button></div></div>
   </div>
-  <nav id="nav"><a href="#dna" data-en="At a glance">一眼看懂</a><a href="#solo" data-en="Individual reports">個人解讀</a><a href="#same" data-en="In common">共同點</a><a href="#diff" data-en="Complement">互補</a><a href="#fric" data-en="Friction">可能卡住</a><a href="#love" data-en="Love notes">怎麼對他好</a><a href="#all" data-en="All 34">34 項對照</a><a href="#cards" data-en="34 strength cards">34 項定義卡</a></nav>
+  <nav id="nav"><a href="#dna" data-en="At a glance">一眼看懂</a><a href="#solo" data-en="Individual reports">個人解讀</a><a href="#same" data-en="In common">共同點</a><a href="#diff" data-en="Complement">互補</a><a href="#fric" data-en="Friction">可能卡住</a><a href="#love" id="navLove" data-en="Love notes">怎麼對他好</a><a href="#all" data-en="All 34">34 項對照</a><a href="#cards" data-en="34 strength cards">34 項定義卡</a></nav>
 </div></header>
 <main class="band"><div class="wrap" id="app"></div></main>
 <dialog class="pop" id="who" aria-label="details"></dialog>
@@ -368,19 +368,8 @@ Learner|學新東西就會開心的人|一直找新領域、新技能來學|讓�
 Strategic|一眼看出最好那條路的人|快速想過各種可能，挑出最可行的方案|在複雜情況中找到出路|可以看全局、提出方案的機會|找到捷徑和更聰明的做法|明知死路還硬走|下棋的人，先看好幾步|太快下結論、不聽解釋|Someone who quickly spots the best route|Run through the options and pick the one that works|A way through complex situations|A view of the big picture|Finding a smarter way|Pushing down a dead end|A chess player thinking several moves ahead|Jumps to conclusions, doesn't explain`.split('\n').forEach(l=>{const a=l.split('|');RW[a[0]]={z:a.slice(1,9),e:a.slice(9,17)}});
 const ST=RAW.split('\n').map((l,i)=>{const a=l.split('|');return{i,en:a[0],zh:a[1],d:a[2]}});
 const EN={};ST.forEach(s=>EN[s.en]=s.i);
-const P={E:{name:'Elvin',s:'Ideation,Communication,Positivity,Woo,Maximizer,Intellection,Strategic,Individualization,Significance,Developer,Arranger,Achiever,Relator,Self-Assurance,Learner,Input,Connectedness,Activator,Empathy,Command,Futuristic,Competition,Focus,Includer,Belief,Responsibility,Context,Harmony,Deliberative,Analytical,Discipline,Adaptability,Restorative,Consistency'.split(',').map(e=>EN[e])},
-M:{name:'Marco',s:'Positivity,Communication,Relator,Developer,Self-Assurance,Arranger,Maximizer,Achiever,Analytical,Futuristic,Empathy,Individualization,Competition,Responsibility,Significance,Ideation,Activator,Discipline,Focus,Woo,Strategic,Harmony,Input,Adaptability,Command,Connectedness,Includer,Learner,Belief,Context,Restorative,Consistency,Deliberative,Intellection'.split(',').map(e=>EN[e])}};
-const rk=(k,en)=>P[k].s.indexOf(EN[en])+1;
-const nm=s=>L(s.zh,s.en);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const $=id=>document.getElementById(id);
-const chip=(en,r)=>{const s=ST[EN[en]];return`<span class="chip" data-d="${s.d}" data-si="${s.i}">${r?`<i>${r}</i>`:''}${nm(s)}</span>`};
-const ranks=en=>`<span class="rk">Elvin #${rk('E',en)} · Marco #${rk('M',en)}</span>`;
-function dna(p){const G=12,T=14,Pd=8,W1=Pd*2+9*G+4,W2=Pd*2+23*G+4,hx=(x,w)=>`<polygon points="${x},25 ${x+T},4 ${x+T+w},4 ${x+2*T+w},25 ${x+T+w},46 ${x+T},46" fill="none" stroke="#c2c4c9" stroke-width="3" stroke-linejoin="round"/>`;
-const x1=2,x2=x1+T+W1;let b='';p.s.forEach((x,k)=>{const s=ST[x],xx=k<10?x1+T+Pd+k*G:x2+T+Pd+(k-10)*G;b+=`<rect x="${xx}" y="11" width="4" height="28" rx="1" fill="var(--${s.d})"${k>=10?' opacity=".5"':''}><title>Elvin × Marco 優勢對看</title></rect>`});
-return`<svg class="dna" viewBox="0 0 ${x2+2*T+W2+2} 50" role="img" aria-label="${p.name} 34">${hx(x1,W1)}${hx(x2,W2)}${b}</svg>`}
-const mix=p=>{const c={E:0,I:0,R:0,S:0};p.s.slice(0,10).forEach(x=>c[ST[x].d]++);return c};
-const sec=(id,z,e,sz,se,body)=>`<section class="csec" id="${id}"><h2><svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><path d="M1 1l6 6-6 6M9 1l6 6-6 6M17 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>${L(z,e)}</h2>${sz?`<p class="lead">${L(sz,se)}</p>`:''}${body}</section>`;
+const P={E:{name:'Elvin',ini:'E',s:'Ideation,Communication,Positivity,Woo,Maximizer,Intellection,Strategic,Individualization,Significance,Developer,Arranger,Achiever,Relator,Self-Assurance,Learner,Input,Connectedness,Activator,Empathy,Command,Futuristic,Competition,Focus,Includer,Belief,Responsibility,Context,Harmony,Deliberative,Analytical,Discipline,Adaptability,Restorative,Consistency'.split(',').map(e=>EN[e])},
+M:{name:'Marco',ini:'M',s:'Positivity,Communication,Relator,Developer,Self-Assurance,Arranger,Maximizer,Achiever,Analytical,Futuristic,Empathy,Individualization,Competition,Responsibility,Significance,Ideation,Activator,Discipline,Focus,Woo,Strategic,Harmony,Input,Adaptability,Command,Connectedness,Includer,Learner,Belief,Context,Restorative,Consistency,Deliberative,Intellection'.split(',').map(e=>EN[e])}};
 // ---- content ----
 const SAME=[
 ['Positivity','你們都會先看到好的一面，家裡的氣氛通常很亮。','You both see the bright side first, so home usually feels light.','一個人低潮時，兩個都急著打氣，反而沒人只是陪著。先問：「你要我聽，還是幫你想辦法？」','When one of you is down, both rush to cheer up and nobody just sits with it. Ask first: "Do you want me to listen, or help fix it?"'],
@@ -408,6 +397,21 @@ w:['用積極和溝通把人帶進來，用交往經營深而長久的關係，�
 b:['思維、審慎、公平、排難排在最後。你不愛長時間一個人反覆推敲；決定很快，不太去想最壞情況；比起修好壞掉的，你更想把人和事往前推。這些不是缺點，只是要記得在需要的時候補上。','Intellection, Deliberative, Consistency and Restorative sit at the bottom. Long solo deliberation isn\'t your thing; you decide fast and rarely dwell on worst cases; you would rather move people and things forward than fix what is broken. Not flaws, just things to cover when they matter.'],
 t:[['大決定前多一步「風險檢查」，找人幫你想最壞的情況。','Before big decisions, add a risk check and ask someone to picture the worst case with you.'],['對方難過時，先陪伴再打氣。樂觀是禮物，時機很重要。','When someone is down, be with them before cheering them up. Optimism is a gift; timing matters.'],['用分析替積極加底氣：好消息配上數字更有說服力。','Back your optimism with analysis: good news plus a number is more convincing.'],['你很會照顧別人，也記得留空間讓別人照顧你。','You are great at looking after others. Leave room for others to look after you too.']],
 q:[['最近一次幫別人成長，哪一刻最有成就感？','When you last helped someone grow, what moment felt most rewarding?'],['什麼時候你的樂觀，可能讓對方覺得沒被聽見？','When might your optimism leave someone feeling unheard?']]}};
+const T={title:['Elvin × Marco 優勢對看','Elvin × Marco: Strengths, Side by Side'],
+sum:['你們最大的交集在<b>關係建立</b>和<b>影響力</b>：兩個都樂觀、愛說話、願意栽培人。最大的差別是 Elvin 的優勢偏<b>想法</b>（理念、思維、戰略），Marco 的偏<b>落地</b>（統籌、成就、分析）。一個負責想像，一個負責實現，是很好的組合。','You overlap most in <b>Relationship Building</b> and <b>Influencing</b>: both upbeat, both talkers, both invested in helping people grow. The biggest difference: Elvin leans toward <b>ideas</b> (Ideation, Intellection, Strategic), Marco toward <b>making it happen</b> (Arranger, Achiever, Analytical). One imagines, the other delivers. That is a strong pair.'],
+same:['兩個人都排在前 10 的優勢。容易有默契，但也會一起放大同樣的盲點。','Strengths in both of your top 10s. Easy rapport, but you can also amplify the same blind spots together.'],
+love:['怎麼對他好','How to love him well','根據對方的優勢，最能讓他感覺被愛的幾件事。','A few things that will make him feel loved, based on his strengths.']};
+const rk=(k,en)=>P[k].s.indexOf(EN[en])+1;
+const nm=s=>L(s.zh,s.en);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const chip=(en,r)=>{const s=ST[EN[en]];return`<span class="chip" data-d="${s.d}" data-si="${s.i}">${r?`<i>${r}</i>`:''}${nm(s)}</span>`};
+const ranks=en=>`<span class="rk">${P.E.name} #${rk('E',en)} · ${P.M.name} #${rk('M',en)}</span>`;
+function dna(p){const G=12,T=14,Pd=8,W1=Pd*2+9*G+4,W2=Pd*2+23*G+4,hx=(x,w)=>`<polygon points="${x},25 ${x+T},4 ${x+T+w},4 ${x+2*T+w},25 ${x+T+w},46 ${x+T},46" fill="none" stroke="#c2c4c9" stroke-width="3" stroke-linejoin="round"/>`;
+const x1=2,x2=x1+T+W1;let b='';p.s.forEach((x,k)=>{const s=ST[x],xx=k<10?x1+T+Pd+k*G:x2+T+Pd+(k-10)*G;b+=`<rect x="${xx}" y="11" width="4" height="28" rx="1" fill="var(--${s.d})"${k>=10?' opacity=".5"':''}><title>Elvin × Marco 優勢對看</title></rect>`});
+return`<svg class="dna" viewBox="0 0 ${x2+2*T+W2+2} 50" role="img" aria-label="${p.name} 34">${hx(x1,W1)}${hx(x2,W2)}${b}</svg>`}
+const mix=p=>{const c={E:0,I:0,R:0,S:0};p.s.slice(0,10).forEach(x=>c[ST[x].d]++);return c};
+const sec=(id,z,e,sz,se,body)=>`<section class="csec" id="${id}"><h2><svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><path d="M1 1l6 6-6 6M9 1l6 6-6 6M17 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>${L(z,e)}</h2>${sz?`<p class="lead">${L(sz,se)}</p>`:''}${body}</section>`;
 let who='E';
 const solo=()=>{const p=P[who],c=SOLO[who],R=k=>(lang==='zh'?RW[ST[k].en].z:RW[ST[k].en].e);return`<div class="tabs2">${['E','M'].map(k=>`<button data-who="${k}" class="${who===k?'on':''}">${L(`${P[k].name} 的報告`,`${P[k].name}'s report`)}</button>`).join('')}</div>
 <div class="solo"><div class="dcard"><h3>${p.name}</h3><p class="sum" style="margin-top:6px">${L(...c.p)}</p>${dna(p)}<p class="small mute">${L('你的運作方式','How you work')}</p><p>${L(...c.w)}</p></div>
@@ -416,37 +420,37 @@ const solo=()=>{const p=P[who],c=SOLO[who],R=k=>(lang==='zh'?RW[ST[k].en].z:RW[S
 <h3>${L('排在最後的 4 項','Your bottom 4')}</h3><p>${p.s.slice(30).map((x,k)=>chip(ST[x].en,k+31)).join(' ')}</p><p>${L(...c.b)}</p>
 <div class="two" style="margin-top:20px"><div class="give"><h3>${L('給你的建議','Suggestions for you')}</h3><ul>${c.t.map(x=>`<li>${L(...x)}</li>`).join('')}</ul></div><div class="give"><h3>${L('問問自己','Ask yourself')}</h3><ul>${c.q.map(x=>`<li>${L(...x)}</li>`).join('')}</ul></div></div></div>`};
 // ---- render ----
-function render(){document.documentElement.lang=L('zh-Hant','en');document.title=L('Elvin × Marco 優勢對看','Elvin × Marco: Strengths, Side by Side');
+function render(){document.documentElement.lang=L('zh-Hant','en');document.title=L(...T.title);$('nE').textContent=P.E.name;$('nM').textContent=P.M.name;$('navLove').dataset.zh=T.love[0];$('navLove').dataset.en=T.love[1];
 document.querySelectorAll('[data-en]').forEach(e=>{if(!e.dataset.zh)e.dataset.zh=e.textContent;e.textContent=lang==='en'?e.dataset.en:e.dataset.zh});
 $('lzh').classList.toggle('on',lang==='zh');$('len').classList.toggle('on',lang==='en');
 const me=mix(P.E),mm=mix(P.M);
-const card=k=>{const p=P[k],c=mix(p),lead=DK.slice().sort((a,b)=>c[b]-c[a])[0];return`<div class="dcard"><h3>${p.name}</h3><p class="small mute">${L(`以${dn(lead)}為主`,`Leads with ${dn(lead)}`)}</p>${dna(p)}<div class="dlg"><span>${L('前 10 名','Top 10')}</span><span>${L('第 11–34 名','#11–34')}</span></div>
+const card=k=>{const p=P[k],c=mix(p),so=DK.slice().sort((a,b)=>c[b]-c[a]),lz=c[so[0]]===c[so[1]]?dn(so[0])+L('和',' and ')+dn(so[1]):dn(so[0]);return`<div class="dcard"><h3>${p.name}</h3><p class="small mute">${L(`以${lz}為主`,`Leads with ${lz}`)}</p>${dna(p)}<div class="dlg"><span>${L('前 10 名','Top 10')}</span><span>${L('第 11–34 名','#11–34')}</span></div>
 <p style="margin:12px 0 0">${p.s.slice(0,5).map((x,i)=>chip(ST[x].en,i+1)).join(' ')}</p>
 <div class="dmix">${DK.map(d=>`<div class="dm"><b>${dn(d)}</b><span><i style="width:${c[d]*10}%;background:var(--${d})"></i></span><em>${c[d]}/10</em></div>`).join('')}</div></div>`};
 $('app').innerHTML=
 sec('dna','一眼看懂','At a glance','每個人的 34 項優勢依排名排成一條，顏色代表領域。下面的長條是前 10 名在四個領域各有幾項。','Each person\'s 34 strengths in rank order, coloured by domain. The bars show how the top 10 spread across the four domains.',
 `<div class="dnas">${card('E')}${card('M')}</div>
-<p class="sum">${L('你們最大的交集在<b>關係建立</b>和<b>影響力</b>：兩個都樂觀、愛說話、願意栽培人。最大的差別是 Elvin 的優勢偏<b>想法</b>（理念、思維、戰略），Marco 的偏<b>落地</b>（統籌、成就、分析）。一個負責想像，一個負責實現，是很好的組合。','You overlap most in <b>Relationship Building</b> and <b>Influencing</b>: both upbeat, both talkers, both invested in helping people grow. The biggest difference: Elvin leans toward <b>ideas</b> (Ideation, Intellection, Strategic), Marco toward <b>making it happen</b> (Arranger, Achiever, Analytical). One imagines, the other delivers. That is a strong pair.')}</p>`)+
+<p class="sum">${L(...T.sum)}</p>`)+
 sec('solo','個人優勢解讀','Individual reports','分別寫給兩個人看的報告。用上面的按鈕切換。','A report for each of you. Switch with the buttons.','<div id="soloBox"></div>')+
-sec('same','你們的共同點','What you share','兩個人都排在前 10 的優勢。容易有默契，但也會一起放大同樣的盲點。','Strengths in both of your top 10s. Easy rapport, but you can also amplify the same blind spots together.',
+sec('same','你們的共同點','What you share',...T.same,
 `<div class="cards">${SAME.map(x=>{const s=ST[EN[x[0]]];return`<div class="cc" style="--c:var(--${s.d})"><h3>${chip(x[0])}${ranks(x[0])}</h3><p>${L(x[1],x[2])}</p><p class="tip">${L(x[3],x[4])}</p></div>`}).join('')}</div>`)+
 sec('diff','你們怎麼互補','How you complement each other','一個人排很前面、另一個人排很後面的優勢。這些是你們最能幫到對方的地方。','Strengths one of you ranks high and the other ranks low. This is where you help each other most.',
 `<div class="two">${['E','M'].map(k=>{const o=k==='E'?'M':'E';return`<div class="give"><h3>${L(`${P[k].name} 帶給 ${P[o].name} 的`,`What ${P[k].name} brings to ${P[o].name}`)}</h3><ul>${GIVE[k].map(x=>`<li>${chip(x[0])} <span class="rk">${P[k].name} #${rk(k,x[0])} · ${P[o].name} #${rk(o,x[0])}</span><br>${L(x[1],x[2])}</li>`).join('')}</ul></div>`}).join('')}</div>`)+
 sec('fric','可能卡住的地方','Where you might get stuck','不是誰對誰錯，只是運作方式不同。先知道，就比較不會誤會。','Nobody is wrong here; you just work differently. Knowing it in advance prevents misunderstandings.',
 `<ul class="fl2">${FR.map(x=>{const s=ST[EN[x[0][0]]];return`<li class="cc" style="--c:var(--${s.d})"><div class="fh">${x[0].map(e=>chip(e)+ranks(e)).join(' ')}</div><p>${L(x[1],x[2])}</p><p class="tip">${L(x[3],x[4])}</p></li>`}).join('')}</ul>`)+
-sec('love','怎麼對他好','How to love him well','根據對方的優勢，最能讓他感覺被愛的幾件事。','A few things that will make him feel loved, based on his strengths.',
+sec('love',...T.love,
 `<div class="two">${['M','E'].map(k=>{const o=k==='E'?'M':'E';return`<div class="give"><h3>${L(`給 ${P[k].name}：怎麼對 ${P[o].name} 好`,`For ${P[k].name}: how to love ${P[o].name}`)}</h3><ul>${LOVE[k].map(x=>`<li>${chip(x[0],rk(o,x[0]))} ${L(x[1],x[2])}</li>`).join('')}</ul></div>`}).join('')}</div>
 <h3 style="margin-top:28px">${L('一起聊聊','Talk about it together')}</h3><ol class="qs">${QS.map(q=>`<li>${L(q[0],q[1])}</li>`).join('')}</ol>`)+
 sec('all','34 項並排對照','All 34, side by side','每一列是一項優勢，點位置代表兩人的排名，越左邊越強，淺色區是前 10 名。點一項可以看詳細介紹。','Each row is one strength. The dots show both ranks: further left means stronger, and the shaded area is the top 10. Click a row for details.',
-`<div class="leg"><span><span class="dot dE">E</span> Elvin</span><span><span class="dot dM">M</span> Marco</span></div>
-<div class="db">${DK.map(d=>`<div class="dgh" style="--c:var(--${d})">${dn(d)}</div><div class="axis"><span></span><div>${[1,10,20,34].map(n=>`<span style="left:${(n-1)/33*100}%">#${n}</span>`).join('')}</div></div>`+ST.filter(s=>s.d===d).sort((a,b)=>Math.min(rk('E',a.en),rk('M',a.en))-Math.min(rk('E',b.en),rk('M',b.en))).map(s=>{const a=rk('E',s.en),b=rk('M',s.en),x=r=>(r-1)/33*100;return`<div class="dr" data-si="${s.i}" style="--c:var(--${d})" role="button" tabindex="0"><span class="nm"><i></i>${nm(s)} <small>${L(s.en,s.zh)}</small></span><div class="trk"><span class="t10"></span><span class="ln" style="left:${x(Math.min(a,b))}%;width:${Math.abs(x(a)-x(b))}%"></span><span class="dot dM" style="left:${x(b)}%${a===b?';margin-left:11px':''}">M</span><span class="dot dE" style="left:${x(a)}%${a===b?';margin-left:-11px':''}">E</span></div></div>`}).join('')).join('')}</div>`)+
+`<div class="leg"><span><span class="dot dE">${P.E.ini}</span> ${P.E.name}</span><span><span class="dot dM">${P.M.ini}</span> ${P.M.name}</span></div>
+<div class="db">${DK.map(d=>`<div class="dgh" style="--c:var(--${d})">${dn(d)}</div><div class="axis"><span></span><div>${[1,10,20,34].map(n=>`<span style="left:${(n-1)/33*100}%">#${n}</span>`).join('')}</div></div>`+ST.filter(s=>s.d===d).sort((a,b)=>Math.min(rk('E',a.en),rk('M',a.en))-Math.min(rk('E',b.en),rk('M',b.en))).map(s=>{const a=rk('E',s.en),b=rk('M',s.en),x=r=>(r-1)/33*100;return`<div class="dr" data-si="${s.i}" style="--c:var(--${d})" role="button" tabindex="0"><span class="nm"><i></i>${nm(s)} <small>${L(s.en,s.zh)}</small></span><div class="trk"><span class="t10"></span><span class="ln" style="left:${x(Math.min(a,b))}%;width:${Math.abs(x(a)-x(b))}%"></span><span class="dot dM" style="left:${x(b)}%${a===b?';margin-left:11px':''}">${P.M.ini}</span><span class="dot dE" style="left:${x(a)}%${a===b?';margin-left:-11px':''}">${P.E.ini}</span></div></div>`}).join('')).join('')}</div>`)+
 sec('cards','34 項定義卡','The 34 strength cards','每張卡是一項優勢的一句話說明，下面標出你們兩人的排名。點卡片看完整介紹。','One line on each strength, with both of your ranks. Click a card for the full description.',
-`<div class="lib">${DK.map(d=>`<div class="libc"><div class="dom" data-d="${d}">${dn(d)}<span class="small" style="display:block">${ST.filter(s=>s.d===d).length} ${L('項','strengths')}</span></div>${ST.filter(s=>s.d===d).map(s=>`<button class="sc" data-si="${s.i}" style="--c:var(--${d})"><span class="scn">${nm(s)}<em>${L(s.en,s.zh)}</em></span><span class="scc">${(lang==='zh'?RW[s.en].z:RW[s.en].e)[0]}</span><span class="sct">Elvin #${rk('E',s.en)} · Marco #${rk('M',s.en)}</span></button>`).join('')}</div>`).join('')}</div>`);
+`<div class="lib">${DK.map(d=>`<div class="libc"><div class="dom" data-d="${d}">${dn(d)}<span class="small" style="display:block">${ST.filter(s=>s.d===d).length} ${L('項','strengths')}</span></div>${ST.filter(s=>s.d===d).map(s=>`<button class="sc" data-si="${s.i}" style="--c:var(--${d})"><span class="scn">${nm(s)}<em>${L(s.en,s.zh)}</em></span><span class="scc">${(lang==='zh'?RW[s.en].z:RW[s.en].e)[0]}</span><span class="sct">${P.E.name} #${rk('E',s.en)} · ${P.M.name} #${rk('M',s.en)}</span></button>`).join('')}</div>`).join('')}</div>`);
 }
 function after(){$('soloBox').innerHTML=solo()}
 const FMT=[['我是','I am'],['我會','I tend to'],['我能帶來','I bring'],['我需要','I need'],['我喜歡','I love'],['我討厭','I can\'t stand'],['比喻','Picture this'],['容易被誤會成','Can be mislabelled as']];
 function showWho(i){const s=ST[i],r=RW[s.en];
-$('who').innerHTML=`<div class="pophd" style="--c:var(--${s.d})"><div><span class="small">${dn(s.d)} · Elvin #${rk('E',s.en)} · Marco #${rk('M',s.en)}</span><h2>${L(`${s.zh} ${s.en}`,`${s.en} ${s.zh}`)}</h2></div><button id="whoX" aria-label="close">✕</button></div>
+$('who').innerHTML=`<div class="pophd" style="--c:var(--${s.d})"><div><span class="small">${dn(s.d)} · ${P.E.name} #${rk('E',s.en)} · ${P.M.name} #${rk('M',s.en)}</span><h2>${L(`${s.zh} ${s.en}`,`${s.en} ${s.zh}`)}</h2></div><button id="whoX" aria-label="close">✕</button></div>
 <div class="popbd" style="--c:var(--${s.d})"><div class="fmt">${FMT.map((f,k)=>`<div class="fr2${k===7?' lbl':''}"><span class="fl">${L(f[0],f[1])}</span><span class="fv">${(lang==='zh'?r.z:r.e)[k]}</span></div>`).join('')}</div></div>`;
 const d=$('who');try{d.showModal()}catch(e){d.setAttribute('open','')}}
 $('app').addEventListener('click',e=>{const c=e.target.closest('[data-si]');if(c)showWho(+c.dataset.si)});
