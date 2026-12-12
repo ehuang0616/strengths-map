@@ -237,7 +237,7 @@ nav a.on{border-image:linear-gradient(90deg,#7b2481 0 25%,#e97200 0 50%,#0070cd 
     <div><h1>Elvin <span class="x">×</span> Marco <span data-en="Strengths, side by side">優勢對看</span></h1><p class="mute" data-en="Two full CliftonStrengths 34 profiles: where you meet, where you differ, and how to love each other well.">兩個人的完整 34 項：哪裡相像、哪裡不同、怎麼對彼此好。</p></div>
     <div class="f" style="display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px"><span data-en="Language">語言</span><div style="display:flex;gap:4px"><button id="lzh" class="on">中文</button><button id="len">EN</button></div></div>
   </div>
-  <nav id="nav"><a href="#dna" data-en="At a glance">一眼看懂</a><a href="#same" data-en="In common">共同點</a><a href="#diff" data-en="Complement">互補</a><a href="#fric" data-en="Friction">可能卡住</a><a href="#love" data-en="Love notes">怎麼對他好</a><a href="#all" data-en="All 34">34 項對照</a><a href="#cards" data-en="34 strength cards">34 項定義卡</a></nav>
+  <nav id="nav"><a href="#dna" data-en="At a glance">一眼看懂</a><a href="#solo" data-en="Individual reports">個人解讀</a><a href="#same" data-en="In common">共同點</a><a href="#diff" data-en="Complement">互補</a><a href="#fric" data-en="Friction">可能卡住</a><a href="#love" data-en="Love notes">怎麼對他好</a><a href="#all" data-en="All 34">34 項對照</a><a href="#cards" data-en="34 strength cards">34 項定義卡</a></nav>
 </div></header>
 <main class="band"><div class="wrap" id="app"></div></main>
 <dialog class="pop" id="who" aria-label="details"></dialog>
@@ -287,6 +287,8 @@ h1 .x{color:var(--mute);font-weight:400}
 .axis{display:grid;grid-template-columns:11em 1fr;gap:10px;font-size:11px;color:var(--mute);padding:0 6px}
 .axis div{position:relative;height:14px;margin:0 11px}.axis div span{position:absolute;transform:translateX(-50%)}
 .sct{font-size:12px;color:var(--mute);margin-top:6px}
+.tabs2{display:flex;gap:6px;margin-bottom:16px}.tabs2 button{padding:8px 18px;border-radius:999px;border:1px solid #d5d7dc;background:#fff;font:inherit;cursor:pointer}.tabs2 button.on{background:#16181d;color:#fff;border-color:#16181d}
+.solo>h3{margin:28px 0 10px}.solo .cards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.solo .dcard .dna{max-width:620px;display:block}.solo .cc .small{margin:4px 0}
 .dgh{margin:14px 0 4px;font-weight:700;color:var(--c)}
 @media(max-width:760px){.dnas,.two{grid-template-columns:1fr}.dr,.axis{grid-template-columns:5.5em 1fr}.dr .nm small{display:none}.dr .nm{white-space:nowrap}}
 </style>
@@ -396,6 +398,23 @@ const FR=[
 const LOVE={M:[['Ideation','聽到他的新點子，先說「好玩欸」，再討論可不可行。','When he shares a new idea, say "that sounds fun" before asking if it works.'],['Intellection','他一個人想事情的時候，不是在疏遠你，給他時間。','When he goes quiet to think, he is not pulling away. Give him the time.'],['Significance','具體說出他哪裡做得好，他需要被看見。','Tell him specifically what he did well. He needs to be seen.'],['Woo','陪他去認識新的人、去新的地方。','Go with him to meet new people and try new places.'],['Harmony','有話直說沒關係，他不怕衝突（和諧排第 28）。','It is fine to be direct. He does not shy away from conflict (Harmony is his #28).']],
 E:[['Relator','把時間留給你們兩個，深聊比熱鬧更重要。','Keep time for just the two of you. Deep talk matters more than a busy social calendar.'],['Achiever','看見他每天做完的事，別讓他的努力被當成理所當然。','Notice what he gets done each day. Don\'t let his effort be taken for granted.'],['Analytical','提想法時附上一點理由或數字，他會更快買單。','Bring a reason or a number with your idea, and he will get on board faster.'],['Self-Assurance','相信他的判斷，大事一起決定，也尊重他的篤定。','Trust his judgement. Decide big things together and respect his confidence.'],['Positivity','他一直在替你打氣，你也記得回頭替他打氣。','He is always cheering you on. Remember to cheer him on too.']]};
 const QS=[['最近什麼時候，覺得被對方「看見」了？','When did you last feel truly seen by the other?'],['我需要獨處的時候，你希望我怎麼跟你說？','When I need time alone, how would you like me to tell you?'],['家裡哪一件麻煩事，我們可以定個規則或交給系統？','Which household hassle could we turn into a rule or automate?'],['我們的下一個新冒險是什麼？','What is our next adventure together?']];
+const SOLO={E:{p:['點子的發動機、台上說故事的人、看見人潛力的伯樂。','An idea engine, a storyteller on stage, and someone who sees people\'s potential.'],
+w:['先想出別人沒想到的（理念），想透（思維），選出最好的路（戰略），再講到大家都買單（溝通、取悅），最後幫每個人發揮所長（個別、伯樂）。前 10 名沒有執行力的優勢，事情能完成，靠的是統籌（11）和成就（12）調度人和資源，而不是靠自律硬撐。','You come up with what others haven\'t thought of (Ideation), think it through (Intellection), pick the best path (Strategic), get everyone on board (Communication, Woo), then help each person shine (Individualization, Developer). No Executing strengths in your top 10: things get done through Arranger (11) and Achiever (12), by organising people and resources rather than by willpower.'],
+b:['公平、排難、適應、紀律排在最後。固定流程和重複的規則會讓你很悶；計畫突然被打亂時，耗損比外表看起來大；修補壞掉的東西特別耗能。這些不是缺點，只是比較不自然、需要外力幫忙。','Consistency, Restorative, Adaptability and Discipline sit at the bottom. Fixed routines and repetitive rules feel stifling; sudden changes to plans cost you more than it looks; fixing broken things drains you. Not flaws, just less natural, so get help with them.'],
+t:[['把執行交給系統和夥伴，不要用意志力補紀律。','Hand execution to systems and partners instead of forcing discipline.'],['每週保護 2–3 段一個人想事情的時間，最好的點子會從這裡來。','Protect 2–3 blocks of solo thinking time a week. Your best ideas come from there.'],['交付前先寫下「夠好了」的標準，達到就放手。','Before delivering, write down what "good enough" means, and let go once you reach it.'],['新點子先篩：列 3 個，只推最好的 1 個。','Filter new ideas: list three, push only the best one.']],
+q:[['最近哪個點子很棒，最後卻沒有落地？卡在哪裡？','Which recent great idea never landed? Where did it get stuck?'],['你什麼時候最有能量：在台上，還是一個人想通一件事的時候？','When do you have the most energy: on stage, or when you finally figure something out alone?']]},
+M:{p:['帶來好心情的說話者、把朋友放心上的人、把人往上帶的教練。','Brings the good mood, keeps close people close, and lifts others up.'],
+w:['用積極和溝通把人帶進來，用交往經營深而長久的關係，用伯樂看見別人的進步。自信讓你相信自己的判斷；統籌和成就讓事情真的完成；分析和前瞻讓你既看得到依據，也看得到未來。前 10 名四個領域都有，是很平衡的組合，以關係建立為主。','You draw people in with Positivity and Communication, build deep, lasting bonds with Relator, and notice others\' growth with Developer. Self-Assurance lets you trust your own call; Arranger and Achiever get things done; Analytical and Futuristic give you both evidence and a view of the future. All four domains show up in your top 10: a well-balanced mix, led by Relationship Building.'],
+b:['思維、審慎、公平、排難排在最後。你不愛長時間一個人反覆推敲；決定很快，不太去想最壞情況；比起修好壞掉的，你更想把人和事往前推。這些不是缺點，只是要記得在需要的時候補上。','Intellection, Deliberative, Consistency and Restorative sit at the bottom. Long solo deliberation isn\'t your thing; you decide fast and rarely dwell on worst cases; you would rather move people and things forward than fix what is broken. Not flaws, just things to cover when they matter.'],
+t:[['大決定前多一步「風險檢查」，找人幫你想最壞的情況。','Before big decisions, add a risk check and ask someone to picture the worst case with you.'],['對方難過時，先陪伴再打氣。樂觀是禮物，時機很重要。','When someone is down, be with them before cheering them up. Optimism is a gift; timing matters.'],['用分析替積極加底氣：好消息配上數字更有說服力。','Back your optimism with analysis: good news plus a number is more convincing.'],['你很會照顧別人，也記得留空間讓別人照顧你。','You are great at looking after others. Leave room for others to look after you too.']],
+q:[['最近一次幫別人成長，哪一刻最有成就感？','When you last helped someone grow, what moment felt most rewarding?'],['什麼時候你的樂觀，可能讓對方覺得沒被聽見？','When might your optimism leave someone feeling unheard?']]}};
+let who='E';
+const solo=()=>{const p=P[who],c=SOLO[who],R=k=>(lang==='zh'?RW[ST[k].en].z:RW[ST[k].en].e);return`<div class="tabs2">${['E','M'].map(k=>`<button data-who="${k}" class="${who===k?'on':''}">${L(`${P[k].name} 的報告`,`${P[k].name}'s report`)}</button>`).join('')}</div>
+<div class="solo"><div class="dcard"><h3>${p.name}</h3><p class="sum" style="margin-top:6px">${L(...c.p)}</p>${dna(p)}<p class="small mute">${L('你的運作方式','How you work')}</p><p>${L(...c.w)}</p></div>
+<h3>${L('前 5 名：你最強的天賦','Top 5: your strongest talents')}</h3><div class="cards">${p.s.slice(0,5).map((x,k)=>{const s=ST[x],r=R(x);return`<div class="cc" style="--c:var(--${s.d})"><h3>${chip(s.en,k+1)}<span class="rk">${dn(s.d)}</span></h3><p><b>${r[0]}</b></p><p class="small">${L('能帶來：','Brings: ')}${r[2]}</p><p class="small">${L('需要：','Needs: ')}${r[3]}</p><p class="tip">${L('留意別被誤會成：','Watch out for being seen as: ')}${r[7]}</p></div>`}).join('')}</div>
+<h3>${L('第 6–10 名：特定情境會出現的優勢','#6–10: strengths that show up in certain situations')}</h3><p>${p.s.slice(5,10).map((x,k)=>chip(ST[x].en,k+6)).join(' ')}</p>
+<h3>${L('排在最後的 4 項','Your bottom 4')}</h3><p>${p.s.slice(30).map((x,k)=>chip(ST[x].en,k+31)).join(' ')}</p><p>${L(...c.b)}</p>
+<div class="two" style="margin-top:20px"><div class="give"><h3>${L('給你的建議','Suggestions for you')}</h3><ul>${c.t.map(x=>`<li>${L(...x)}</li>`).join('')}</ul></div><div class="give"><h3>${L('問問自己','Ask yourself')}</h3><ul>${c.q.map(x=>`<li>${L(...x)}</li>`).join('')}</ul></div></div></div>`};
 // ---- render ----
 function render(){document.documentElement.lang=L('zh-Hant','en');document.title=L('Elvin × Marco 優勢對看','Elvin × Marco: Strengths, Side by Side');
 document.querySelectorAll('[data-en]').forEach(e=>{if(!e.dataset.zh)e.dataset.zh=e.textContent;e.textContent=lang==='en'?e.dataset.en:e.dataset.zh});
@@ -408,6 +427,7 @@ $('app').innerHTML=
 sec('dna','一眼看懂','At a glance','每個人的 34 項優勢依排名排成一條，顏色代表領域。下面的長條是前 10 名在四個領域各有幾項。','Each person\'s 34 strengths in rank order, coloured by domain. The bars show how the top 10 spread across the four domains.',
 `<div class="dnas">${card('E')}${card('M')}</div>
 <p class="sum">${L('你們最大的交集在<b>關係建立</b>和<b>影響力</b>：兩個都樂觀、愛說話、願意栽培人。最大的差別是 Elvin 的優勢偏<b>想法</b>（理念、思維、戰略），Marco 的偏<b>落地</b>（統籌、成就、分析）。一個負責想像，一個負責實現，是很好的組合。','You overlap most in <b>Relationship Building</b> and <b>Influencing</b>: both upbeat, both talkers, both invested in helping people grow. The biggest difference: Elvin leans toward <b>ideas</b> (Ideation, Intellection, Strategic), Marco toward <b>making it happen</b> (Arranger, Achiever, Analytical). One imagines, the other delivers. That is a strong pair.')}</p>`)+
+sec('solo','個人優勢解讀','Individual reports','分別寫給兩個人看的報告。用上面的按鈕切換。','A report for each of you. Switch with the buttons.','<div id="soloBox"></div>')+
 sec('same','你們的共同點','What you share','兩個人都排在前 10 的優勢。容易有默契，但也會一起放大同樣的盲點。','Strengths in both of your top 10s. Easy rapport, but you can also amplify the same blind spots together.',
 `<div class="cards">${SAME.map(x=>{const s=ST[EN[x[0]]];return`<div class="cc" style="--c:var(--${s.d})"><h3>${chip(x[0])}${ranks(x[0])}</h3><p>${L(x[1],x[2])}</p><p class="tip">${L(x[3],x[4])}</p></div>`}).join('')}</div>`)+
 sec('diff','你們怎麼互補','How you complement each other','一個人排很前面、另一個人排很後面的優勢。這些是你們最能幫到對方的地方。','Strengths one of you ranks high and the other ranks low. This is where you help each other most.',
@@ -423,6 +443,7 @@ sec('all','34 項並排對照','All 34, side by side','每一列是一項優勢�
 sec('cards','34 項定義卡','The 34 strength cards','每張卡是一項優勢的一句話說明，下面標出你們兩人的排名。點卡片看完整介紹。','One line on each strength, with both of your ranks. Click a card for the full description.',
 `<div class="lib">${DK.map(d=>`<div class="libc"><div class="dom" data-d="${d}">${dn(d)}<span class="small" style="display:block">${ST.filter(s=>s.d===d).length} ${L('項','strengths')}</span></div>${ST.filter(s=>s.d===d).map(s=>`<button class="sc" data-si="${s.i}" style="--c:var(--${d})"><span class="scn">${nm(s)}<em>${L(s.en,s.zh)}</em></span><span class="scc">${(lang==='zh'?RW[s.en].z:RW[s.en].e)[0]}</span><span class="sct">Elvin #${rk('E',s.en)} · Marco #${rk('M',s.en)}</span></button>`).join('')}</div>`).join('')}</div>`);
 }
+function after(){$('soloBox').innerHTML=solo()}
 const FMT=[['我是','I am'],['我會','I tend to'],['我能帶來','I bring'],['我需要','I need'],['我喜歡','I love'],['我討厭','I can\'t stand'],['比喻','Picture this'],['容易被誤會成','Can be mislabelled as']];
 function showWho(i){const s=ST[i],r=RW[s.en];
 $('who').innerHTML=`<div class="pophd" style="--c:var(--${s.d})"><div><span class="small">${dn(s.d)} · Elvin #${rk('E',s.en)} · Marco #${rk('M',s.en)}</span><h2>${L(`${s.zh} ${s.en}`,`${s.en} ${s.zh}`)}</h2></div><button id="whoX" aria-label="close">✕</button></div>
@@ -431,8 +452,9 @@ const d=$('who');try{d.showModal()}catch(e){d.setAttribute('open','')}}
 $('app').addEventListener('click',e=>{const c=e.target.closest('[data-si]');if(c)showWho(+c.dataset.si)});
 $('app').addEventListener('keydown',e=>{const c=e.target.closest('.dr');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showWho(+c.dataset.si)}});
 $('who').addEventListener('click',e=>{if(e.target.id==='whoX'||e.target===$('who')){try{$('who').close()}catch(x){$('who').removeAttribute('open')}}});
-$('lzh').addEventListener('click',()=>{lang='zh';render()});$('len').addEventListener('click',()=>{lang='en';render()});
-render();
+$('app').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b){who=b.dataset.who;$('soloBox').innerHTML=solo()}});
+$('lzh').addEventListener('click',()=>{lang='zh';render();after()});$('len').addEventListener('click',()=>{lang='en';render();after()});
+render();after();
 }
 </script>
 </body>
