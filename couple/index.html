@@ -237,7 +237,7 @@ nav a.on{border-image:linear-gradient(90deg,#7b2481 0 25%,#e97200 0 50%,#0070cd 
     <div><h1>Elvin <span class="x">×</span> Marco <span data-en="Strengths, side by side">優勢對看</span></h1><p class="mute" data-en="Two full CliftonStrengths 34 profiles: where you meet, where you differ, and how to love each other well.">兩個人的完整 34 項：哪裡相像、哪裡不同、怎麼對彼此好。</p></div>
     <div class="f" style="display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px"><span data-en="Language">語言</span><div style="display:flex;gap:4px"><button id="lzh" class="on">中文</button><button id="len">EN</button></div></div>
   </div>
-  <nav id="nav"><a href="#dna" data-en="At a glance">一眼看懂</a><a href="#same" data-en="In common">共同點</a><a href="#diff" data-en="Complement">互補</a><a href="#fric" data-en="Friction">可能卡住</a><a href="#love" data-en="Love notes">怎麼對他好</a><a href="#all" data-en="All 34">34 項對照</a></nav>
+  <nav id="nav"><a href="#dna" data-en="At a glance">一眼看懂</a><a href="#same" data-en="In common">共同點</a><a href="#diff" data-en="Complement">互補</a><a href="#fric" data-en="Friction">可能卡住</a><a href="#love" data-en="Love notes">怎麼對他好</a><a href="#all" data-en="All 34">34 項對照</a><a href="#cards" data-en="34 strength cards">34 項定義卡</a></nav>
 </div></header>
 <main class="band"><div class="wrap" id="app"></div></main>
 <dialog class="pop" id="who" aria-label="details"></dialog>
@@ -286,6 +286,7 @@ h1 .x{color:var(--mute);font-weight:400}
 .trk .dot{position:absolute;top:2px;transform:translateX(-50%)}
 .axis{display:grid;grid-template-columns:11em 1fr;gap:10px;font-size:11px;color:var(--mute);padding:0 6px}
 .axis div{position:relative;height:14px;margin:0 11px}.axis div span{position:absolute;transform:translateX(-50%)}
+.sct{font-size:12px;color:var(--mute);margin-top:6px}
 .dgh{margin:14px 0 4px;font-weight:700;color:var(--c)}
 @media(max-width:760px){.dnas,.two{grid-template-columns:1fr}.dr,.axis{grid-template-columns:5.5em 1fr}.dr .nm small{display:none}.dr .nm{white-space:nowrap}}
 </style>
@@ -418,7 +419,9 @@ sec('love','怎麼對他好','How to love him well','根據對方的優勢，最
 <h3 style="margin-top:28px">${L('一起聊聊','Talk about it together')}</h3><ol class="qs">${QS.map(q=>`<li>${L(q[0],q[1])}</li>`).join('')}</ol>`)+
 sec('all','34 項並排對照','All 34, side by side','每一列是一項優勢，點位置代表兩人的排名，越左邊越強，淺色區是前 10 名。點一項可以看詳細介紹。','Each row is one strength. The dots show both ranks: further left means stronger, and the shaded area is the top 10. Click a row for details.',
 `<div class="leg"><span><span class="dot dE">E</span> Elvin</span><span><span class="dot dM">M</span> Marco</span></div>
-<div class="db">${DK.map(d=>`<div class="dgh" style="--c:var(--${d})">${dn(d)}</div><div class="axis"><span></span><div>${[1,10,20,34].map(n=>`<span style="left:${(n-1)/33*100}%">#${n}</span>`).join('')}</div></div>`+ST.filter(s=>s.d===d).sort((a,b)=>Math.min(rk('E',a.en),rk('M',a.en))-Math.min(rk('E',b.en),rk('M',b.en))).map(s=>{const a=rk('E',s.en),b=rk('M',s.en),x=r=>(r-1)/33*100;return`<div class="dr" data-si="${s.i}" style="--c:var(--${d})" role="button" tabindex="0"><span class="nm"><i></i>${nm(s)} <small>${L(s.en,s.zh)}</small></span><div class="trk"><span class="t10"></span><span class="ln" style="left:${x(Math.min(a,b))}%;width:${Math.abs(x(a)-x(b))}%"></span><span class="dot dM" style="left:${x(b)}%${a===b?';margin-left:11px':''}">M</span><span class="dot dE" style="left:${x(a)}%${a===b?';margin-left:-11px':''}">E</span></div></div>`}).join('')).join('')}</div>`);
+<div class="db">${DK.map(d=>`<div class="dgh" style="--c:var(--${d})">${dn(d)}</div><div class="axis"><span></span><div>${[1,10,20,34].map(n=>`<span style="left:${(n-1)/33*100}%">#${n}</span>`).join('')}</div></div>`+ST.filter(s=>s.d===d).sort((a,b)=>Math.min(rk('E',a.en),rk('M',a.en))-Math.min(rk('E',b.en),rk('M',b.en))).map(s=>{const a=rk('E',s.en),b=rk('M',s.en),x=r=>(r-1)/33*100;return`<div class="dr" data-si="${s.i}" style="--c:var(--${d})" role="button" tabindex="0"><span class="nm"><i></i>${nm(s)} <small>${L(s.en,s.zh)}</small></span><div class="trk"><span class="t10"></span><span class="ln" style="left:${x(Math.min(a,b))}%;width:${Math.abs(x(a)-x(b))}%"></span><span class="dot dM" style="left:${x(b)}%${a===b?';margin-left:11px':''}">M</span><span class="dot dE" style="left:${x(a)}%${a===b?';margin-left:-11px':''}">E</span></div></div>`}).join('')).join('')}</div>`)+
+sec('cards','34 項定義卡','The 34 strength cards','每張卡是一項優勢的一句話說明，下面標出你們兩人的排名。點卡片看完整介紹。','One line on each strength, with both of your ranks. Click a card for the full description.',
+`<div class="lib">${DK.map(d=>`<div class="libc"><div class="dom" data-d="${d}">${dn(d)}<span class="small" style="display:block">${ST.filter(s=>s.d===d).length} ${L('項','strengths')}</span></div>${ST.filter(s=>s.d===d).map(s=>`<button class="sc" data-si="${s.i}" style="--c:var(--${d})"><span class="scn">${nm(s)}<em>${L(s.en,s.zh)}</em></span><span class="scc">${(lang==='zh'?RW[s.en].z:RW[s.en].e)[0]}</span><span class="sct">Elvin #${rk('E',s.en)} · Marco #${rk('M',s.en)}</span></button>`).join('')}</div>`).join('')}</div>`);
 }
 const FMT=[['我是','I am'],['我會','I tend to'],['我能帶來','I bring'],['我需要','I need'],['我喜歡','I love'],['我討厭','I can\'t stand'],['比喻','Picture this'],['容易被誤會成','Can be mislabelled as']];
 function showWho(i){const s=ST[i],r=RW[s.en];
