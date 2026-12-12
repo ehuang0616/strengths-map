@@ -1,3 +1,3 @@
 # Strengths map
 
-Password-protected (encrypted) page. Internal use only.
+CliftonStrengths team pages. Not an official Gallup resource.
