@@ -261,6 +261,9 @@ nav a.on{border-image:linear-gradient(90deg,#7b2481 0 25%,#e97200 0 50%,#0070cd 
 .br .n{font-style:normal;color:var(--mute);font-size:12px;text-align:right}
 .br span{height:10px;border-radius:5px;background:#e6e7ea;overflow:hidden}.br span i{display:block;height:100%;background:var(--c)}
 .br.top b{color:var(--c)}
+.strip{display:grid;grid-template-columns:repeat(34,1fr);gap:2px}.strip i{height:16px;border-radius:2px;background:#e3e4e8}.strip i.on{background:var(--c)}.strip i.t{margin-right:4px}
+.slg{position:relative;height:16px;font-size:11px;color:var(--mute);margin:2px 0 10px}.slg span{position:absolute}.slg span:nth-child(1){left:0}.slg span:nth-child(2){left:calc(9.5/34*100%);transform:translateX(-50%)}.slg span:nth-child(3){right:0}
+.dchips{display:flex;flex-wrap:wrap;gap:6px}.dchips .chip{cursor:pointer;font-size:13px}
 .sum{margin:18px 0 0;font-size:17px;line-height:1.75;background:var(--card);border-radius:16px;padding:18px 22px;text-wrap:pretty}
 .deep{display:grid;gap:16px}
 .dp{background:var(--card);border-radius:16px;padding:18px 22px;border-left:6px solid var(--c)}
@@ -423,8 +426,8 @@ const c10=cnt(10);
 $('app').innerHTML=
 sec('home','你的天賦','',`<div class="hero"><p class="small mute" style="margin:0 0 6px">用一句話說你的天賦</p><p class="tag">${P.tag}</p>${dna()}<div class="dlg"><span>前 10 名（主要靠它們做事）</span><span>第 11–34 名（顏色淡一點）</span></div>
 <div class="t5">${R.slice(0,5).map((x,k)=>{const s=ST[x];return`<button class="t5c" data-si="${s.i}" style="--c:var(--${s.d})"><b>${k+1}</b><strong>${s.zh}</strong><em>${s.en} · ${DOMN[s.d]}</em><p>${RW[s.en][0]}</p></button>`}).join('')}</div></div>`)+
-sec('dom','四大領域分布','34 項依 Gallup 的四大領域分組。長條越長代表排名越前面，粗體是前 10 名。點任一項看完整介紹。',
-`<div class="doms">${DK.map(d=>{const L=ST.filter(s=>s.d===d).sort((a,b)=>rk(a.en)-rk(b.en));return`<div class="dc" style="--c:var(--${d})"><h3>${DOMN[d]}<small>${L.length} 項</small></h3><div class="cnt">前 10 名有 <b>${c10[d]}</b> 項</div>${L.map(s=>{const r=rk(s.en);return`<div class="br${r<=10?' top':''}" data-si="${s.i}" role="button" tabindex="0"><em class="n">#${r}</em><b style="font-weight:${r<=10?700:400}">${s.zh}</b><span><i style="width:${(35-r)/34*100}%"></i></span></div>`}).join('')}</div>`}).join('')}</div>
+sec('dom','四大領域分布','34 項依 Gallup 的四大領域分組。小格條是你的 1–34 名，上色的格子是這個領域的優勢落在第幾名，越靠左越強。實心標籤是前 10 名，空心是第 11–34 名，數字是排名。點任一項看完整介紹。',
+`<div class="doms">${DK.map(d=>{const L=ST.filter(s=>s.d===d).sort((a,b)=>rk(a.en)-rk(b.en));return`<div class="dc" style="--c:var(--${d})"><h3>${DOMN[d]}<small>${L.length} 項</small></h3><div class="cnt">前 10 名有 <b>${c10[d]}</b> 項</div><div class="strip" aria-hidden="true">${R.map((x,k)=>`<i class="${ST[x].d===d?'on':''}${k===9?' t':''}" title="#${k+1} ${ST[x].zh}"></i>`).join('')}</div><div class="slg"><span>#1</span><span>#10</span><span>#34</span></div><div class="dchips">${L.map(s=>{const r=rk(s.en);return`<span class="chip${r>10?' o':''}" data-d="${d}" data-si="${s.i}"><i>${r}</i>${s.zh}</span>`}).join(' ')}</div></div>`}).join('')}</div>
 <p class="sum">${P.domsum}</p>`)+
 sec('top10','Top 10 深度解讀','前 5 名是你最常、最自然用到的天賦；第 6–10 名在特定情境會跳出來幫你。',
 `<div class="deep">${R.slice(0,10).map((x,k)=>{const s=ST[x],t=TOP[s.en];return(k===5?'<div class="sep">第 6–10 名</div>':'')+`<div class="dp" style="--c:var(--${s.d})"><h3><span class="rkb">${k+1}</span>${s.zh} <small>${s.en} · ${DOMN[s.d]}</small></h3><div class="dg"><div><span class="k">天賦樣貌</span>${t[0]}</div><div><span class="k">在工作中</span>${t[1]}</div><div><span class="k">在生活中</span>${t[2]}</div><div><span class="k">需要什麼</span>${RW[s.en][3]}</div><div class="bs"><span class="k">留意盲點</span>${t[3]}</div></div></div>`}).join('')}</div>`)+
