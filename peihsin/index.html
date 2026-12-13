@@ -371,11 +371,7 @@ Learner|學新東西就會開心的人|一直找新領域、新技能來學|讓�
 Strategic|一眼看出最好那條路的人|快速想過各種可能，挑出最可行的方案|在複雜情況中找到出路|可以看全局、提出方案的機會|找到捷徑和更聰明的做法|明知死路還硬走|下棋的人，先看好幾步|太快下結論、不聽解釋|Someone who quickly spots the best route|Run through the options and pick the one that works|A way through complex situations|A view of the big picture|Finding a smarter way|Pushing down a dead end|A chess player thinking several moves ahead|Jumps to conclusions, doesn't explain`.split('\n').forEach(l=>{const a=l.split('|');RW[a[0]]=a.slice(1,9)});
 const ST=RAW.split('\n').map((l,i)=>{const a=l.split('|');return{i,en:a[0],zh:a[1],d:a[2]}});
 const EN={};ST.forEach(s=>EN[s.en]=s.i);
-const P={name:'佩信',slug:'peihsin',
-s:'Responsibility,Belief,Learner,Arranger,Relator,Intellection,Strategic,Significance,Deliberative,Connectedness,Developer,Harmony,Individualization,Achiever,Discipline,Input,Positivity,Consistency,Context,Command,Activator,Analytical,Self-Assurance,Empathy,Adaptability,Ideation,Competition,Maximizer,Futuristic,Restorative,Focus,Includer,Communication,Woo'.split(','),
-tag:'說到做到、心裡有方向，還會把人和事安排到最順的可靠夥伴。',
-domsum:'你的前 10 名裡有 4 項落在<b style="color:var(--E)">執行力</b>（責任、信仰、統籌、審慎），3 項在<b style="color:var(--S)">戰略思維</b>（學習、思維、戰略）。簡單說：你是「想清楚，然後穩穩把事做完」的人。別人交給你的事很少掉球，而且你做事前會先想過方向和風險。<b style="color:var(--I)">影響力</b>只有追求一項在前 10，所以你比較少靠說服、炒熱氣氛去帶人，而是用可靠和成果讓人信服。'};
-const TOP={
+const TL={
 Responsibility:['答應的事一定做到，而且要做好。對你來說承諾不是口頭說說，是「這件事就是我的」。做事細心、有條理，也不喜歡浪費。給別人的肯定不輕易說出口，所以說了就很真。','在需要信任的關鍵任務當 owner；接新工作前先看一下手上的清單和時間，確定做得完再答應。','家人朋友知道遇到事可以找你。也記得讓自己被照顧，不是每件事都要自己扛。','很難拒絕別人，容易一口氣攬太多；看到別人做不好，會忍不住自己接手，結果把自己累垮。'],
 Belief:['心裡有幾條不會動搖的價值，它們決定你往哪走。事情要有意義，你才會全心投入。很在意身邊的人過得好不好，不希望有人被冷落。','優先投入和你價值一致的專案；在團隊迷失時，提醒大家「我們為什麼要做這件事」。','把你最在意的三個價值寫下來當指南針，拿它來決定時間要花在哪裡。','價值觀不同時，容易顯得固執或在心裡評判別人。別人的原則和你不同，不代表他錯。'],
 Learner:['喜歡學習的過程本身，越深入越有勁。會讀別人覺得無聊的資料，也會把一個想法拆開來檢查，看它站不站得住。','接新領域、新系統時主動當先鋒；學完整理成筆記、分享或流程，讓團隊一起受益。','每一段時間給自己一個學習主題，例如一季一個，讓好奇心有方向。','學了很多但沒有用出來，或想先準備到完美才開始。給每次學習設一個「用出來」的日期。'],
@@ -385,7 +381,31 @@ Intellection:['需要時間在腦中把事情想透。喜歡安靜思考、反�
 Strategic:['遇到問題，很快看出幾條可能的路，並挑出最可行的那條；會先想「如果這樣，會發生什麼」。','卡關時提出替代方案；把你的思考過程說出來，別人比較跟得上、也比較願意跟。','做大決定時，至少列出三個選項再選，情況變了也有備案。','跳得太快別人跟不上；直接指出哪裡行不通，可能被聽成在批評。先肯定已經做好的部分。'],
 Significance:['想做有份量、真正有影響的事，希望別人因為你的貢獻而尊重你。','爭取能被看見的關鍵任務，做完把成果和影響說清楚，不要只默默做。','想想你希望留下什麼，把它寫成幾個目標，放在每天看得到的地方。','不太示弱，需要幫忙時也不說，別人不知道怎麼幫你；也可能被看成太在意評價。'],
 Deliberative:['做決定前會先想風險，慎重、穩健，不輕易承諾。你看得到別人沒注意的坑。','在團隊裡當「風險檢查員」，計畫啟動前幫大家看一遍；需要時間想時，告訴對方你什麼時候會回覆。','大事穩穩來，但也允許自己偶爾不用想太多，就去試試看。','被看成慢、保守、不好親近，也很少稱讚人。身邊重要的人需要聽到你的肯定。'],
-Connectedness:['相信事情有因有果，人和人之間彼此相連。在不確定的時候，你仍然找得到意義，也能讓別人安心。','幫團隊看到工作背後更大的意義；在不同部門、不同的人之間搭橋。','認識新朋友時，找你們之間的共同點，那是關係的起點。','別人難過時，你的回應可能太冷靜、太哲理。先陪伴和同理，再談意義。']};
+Connectedness:['相信事情有因有果，人和人之間彼此相連。在不確定的時候，你仍然找得到意義，也能讓別人安心。','幫團隊看到工作背後更大的意義；在不同部門、不同的人之間搭橋。','認識新朋友時，找你們之間的共同點，那是關係的起點。','別人難過時，你的回應可能太冷靜、太哲理。先陪伴和同理，再談意義。'],
+Positivity:['天生帶著好心情，走到哪裡都讓氣氛變輕鬆。看得到事情好的一面，也很會為別人的進步喝采。','團隊士氣低、壓力大的時候出來帶氣氛；辦慶祝、表揚小勝利，讓大家有動力繼續。','把好心情分給身邊的人，也找會讓你充電的人和活動。','遇到真的問題時太快說「沒事啦」，別人可能覺得你沒認真看待。也要允許自己不開心。'],
+Communication:['很會把想法變成別人聽得懂、聽得進去的話。說故事、簡報、寫東西都是你的強項。','需要對外說明、簡報、主持、寫文案時找你；複雜的資訊交給你轉成好懂的版本。','把重要的感受說出口，讓身邊的人知道你在想什麼。','說得多時別人插不上嘴；說得好聽不代表大家都同意了，記得留空間聽別人。'],
+Developer:['看得見別人的潛力，看到人一點一點進步會很有成就感，也很有耐心陪人成長。','帶新人、當教練、做培訓都很適合；把別人的小進步具體說出來。','陪身邊的人學新東西、試新挑戰，你的鼓勵對他們很重要。','對每個人都抱希望，可能在還沒準備好的人身上花太多力氣；也別忘了自己的成長。'],
+'Self-Assurance':['很相信自己的判斷，就算情況不明，也知道自己要往哪走。內心穩，不太被別人的意見牽著走。','需要有人拍板、扛決定時站出來；在混亂中給團隊方向感。','你的篤定讓身邊的人安心，但大決定時也聽聽家人朋友的想法。','太篤定時可能被看成聽不進意見。做決定前，問一句「你們怎麼看？」'],
+Maximizer:['想把好的變成更好，對品質有要求。比起補弱點，更想把強項放大。','負責優化流程、提升品質、精修作品；把資源放在最有潛力的人和事上。','把時間花在你真正擅長、喜歡的事，不用每樣都做到及格。','標準高，別人會覺得怎樣都不夠好；對「普通」的事容易沒耐心。'],
+Achiever:['每天都想做完點什麼，忙碌又有產出才踏實，體力和動力都很強。','交給你需要持續推進的工作；每天先選出最重要的三件事。','休息也排進行事曆，不讓假日變成另一張待辦清單。','停不下來，把忙當成價值；別人也可能跟不上你的速度。'],
+Analytical:['凡事想知道「證據在哪」，喜歡找出原因和規律，看事情客觀、講道理。','數據分析、找問題根源、檢查方案漏洞都適合你；做決定前先拿出事實。','大決定時用你的分析幫身邊的人釐清選項。','追問證據時，別人可能覺得被質疑；有些事是感受，不需要證明。'],
+Futuristic:['常常在想「以後會怎樣」，腦中有清楚的未來畫面，也能用它點燃別人。','參與願景、長期規劃、新方向的討論；把未來畫面描述給團隊聽，讓大家有方向。','和身邊的人一起描繪想要的生活，寫下幾年後的樣子。','太著眼未來，可能忽略眼前的事；畫面說得很美，也要拆成下一步。'],
+Empathy:['很能感受到別人的情緒，常常不用說就懂，讓人覺得被理解、被接住。','察覺團隊的氣氛和情緒變化；需要安撫、陪伴、處理人的事時特別有力量。','照顧別人的同時，也照顧自己的情緒，別把所有感受都背在身上。','容易被別人的情緒影響；可能因為太在意感受而避開該說的話。'],
+Competition:['天生想贏，喜歡和別人比較、看排名。有對手和分數時最有幹勁。','衝業績、搶第一、達成具體目標時特別強；替自己找一個值得比的對手或標竿。','把競爭心用在運動、挑戰和自我突破上。','輸的時候很難受；什麼都比，身邊的人可能覺得有壓力。'],
+Harmony:['喜歡大家有共識，不想吵架。很會找到彼此都能接受的地方，讓事情順順往前。','會議卡住、意見分歧時，幫大家找共識；處理需要協調的關係。','家人朋友之間的潤滑劑，讓氣氛和平。','為了和氣把不同意見吞下去，問題會累積。有時衝突是必要的。'],
+Consistency:['重視公平，相信規則應該對每個人都一樣，原則很清楚。','建立制度、流程、標準時找你；確保大家被一視同仁。','家裡的規則和約定由你來定，大家很清楚界線在哪。','太堅持規則，可能被看成死板、不看情況；有時每個人需要的不一樣。'],
+Adaptability:['活在當下，計畫變了也能很快跟上，壓力來時通常很冷靜。','處理突發狀況、需要彈性的工作很適合你；在混亂時當團隊的穩定力量。','享受當下，臨時的安排也能玩得很開心。','長期規劃可能比較弱，別人會覺得你沒有計畫；重要的事還是要排進行事曆。'],
+Focus:['知道終點在哪，會一直盯著目標，把不重要的事放一邊。','需要長期推進、排優先順序的專案交給你；幫團隊把注意力拉回最重要的事。','為自己設幾個年度目標，定期回頭看。','太專心時會忽略身邊的人和變化；別人可能覺得你不好打擾。'],
+Ideation:['腦中點子一直冒出來，很會把看似無關的東西連在一起，想出新的做法。','新企劃、腦力激盪、需要突破的時候找你；把點子寫下來，挑一個做成小實驗。','用新點子讓生活有趣，例如新的旅行、新的家庭活動。','點子太多，別人跟不上，或開了很多頭沒收尾；找執行力強的人一起把點子落地。'],
+Woo:['很快就能跟陌生人聊開，喜歡認識新的人，破冰對你來說很自然。','對外連結、拓展人脈、招募、活動開場都適合你；幫團隊打開新的門。','把你認識的人介紹給彼此，你是朋友圈的連結點。','認識很多人，但不一定每段關係都深；別人可能覺得你的熱情不夠持久。'],
+Individualization:['看得見每個人的不一樣，知道怎麼用對方的方式對待他。','分工、帶人、客製化服務時特別強；依每個人的特質給不同的任務和鼓勵。','記得身邊每個人在意的小事，讓他們覺得被看見。','太看每個人的特殊需要，別人可能覺得你標準不一；團隊也需要共同的規則。']
+};
+
+const P={name:'佩信',slug:'peihsin',
+s:'Responsibility,Belief,Learner,Arranger,Relator,Intellection,Strategic,Significance,Deliberative,Connectedness,Developer,Harmony,Individualization,Achiever,Discipline,Input,Positivity,Consistency,Context,Command,Activator,Analytical,Self-Assurance,Empathy,Adaptability,Ideation,Competition,Maximizer,Futuristic,Restorative,Focus,Includer,Communication,Woo'.split(','),
+tag:'說到做到、心裡有方向，還會把人和事安排到最順的可靠夥伴。',
+domsum:'你的前 10 名裡有 4 項落在<b style="color:var(--E)">執行力</b>（責任、信仰、統籌、審慎），3 項在<b style="color:var(--S)">戰略思維</b>（學習、思維、戰略）。簡單說：你是「想清楚，然後穩穩把事做完」的人。別人交給你的事很少掉球，而且你做事前會先想過方向和風險。<b style="color:var(--I)">影響力</b>只有追求一項在前 10，所以你比較少靠說服、炒熱氣氛去帶人，而是用可靠和成果讓人信服。'};
+const TOP={};
 const COMBO=[
 [['Responsibility','Belief'],'值得信任的定錨','你答應的事一定做到，而且你只會答應你認同的事。所以一旦你點頭，別人就知道可以放心交給你。','要你做不認同的事會很痛苦。答應之前先問清楚「這件事為什麼重要」。'],
 [['Responsibility','Arranger'],'不只自己做完，還讓整個團隊做得完','責任讓你在意結果，統籌讓你看得出人和資源怎麼排。你很適合帶一個專案從頭到尾落地。','別把所有協調都攬在身上，排好之後要真的交出去。'],
@@ -430,7 +450,7 @@ sec('dom','四大領域分布','34 項依 Gallup 的四大領域分組。小格�
 `<div class="doms">${DK.map(d=>{const L=ST.filter(s=>s.d===d).sort((a,b)=>rk(a.en)-rk(b.en));return`<div class="dc" style="--c:var(--${d})"><h3>${DOMN[d]}<small>${L.length} 項</small></h3><div class="cnt">前 10 名有 <b>${c10[d]}</b> 項</div><div class="strip" aria-hidden="true">${R.map((x,k)=>`<i class="${ST[x].d===d?'on':''}${k===9?' t':''}" title="#${k+1} ${ST[x].zh}"></i>`).join('')}</div><div class="slg"><span>#1</span><span>#10</span><span>#34</span></div><div class="dchips">${L.map(s=>{const r=rk(s.en);return`<span class="chip${r>10?' o':''}" data-d="${d}" data-si="${s.i}"><i>${r}</i>${s.zh}</span>`}).join(' ')}</div></div>`}).join('')}</div>
 <p class="sum">${P.domsum}</p>`)+
 sec('top10','Top 10 深度解讀','前 5 名是你最常、最自然用到的天賦；第 6–10 名在特定情境會跳出來幫你。',
-`<div class="deep">${R.slice(0,10).map((x,k)=>{const s=ST[x],t=TOP[s.en];return(k===5?'<div class="sep">第 6–10 名</div>':'')+`<div class="dp" style="--c:var(--${s.d})"><h3><span class="rkb">${k+1}</span>${s.zh} <small>${s.en} · ${DOMN[s.d]}</small></h3><div class="dg"><div><span class="k">天賦樣貌</span>${t[0]}</div><div><span class="k">在工作中</span>${t[1]}</div><div><span class="k">在生活中</span>${t[2]}</div><div><span class="k">需要什麼</span>${RW[s.en][3]}</div><div class="bs"><span class="k">留意盲點</span>${t[3]}</div></div></div>`}).join('')}</div>`)+
+`<div class="deep">${R.slice(0,10).map((x,k)=>{const s=ST[x],t=TOP[s.en]||TL[s.en];return(k===5?'<div class="sep">第 6–10 名</div>':'')+`<div class="dp" style="--c:var(--${s.d})"><h3><span class="rkb">${k+1}</span>${s.zh} <small>${s.en} · ${DOMN[s.d]}</small></h3><div class="dg"><div><span class="k">天賦樣貌</span>${t[0]}</div><div><span class="k">在工作中</span>${t[1]}</div><div><span class="k">在生活中</span>${t[2]}</div><div><span class="k">需要什麼</span>${RW[s.en][3]}</div><div class="bs"><span class="k">留意盲點</span>${t[3]}</div></div></div>`}).join('')}</div>`)+
 sec('combo','天賦組合','單看一項優勢不夠，真正讓你與眾不同的是它們怎麼疊在一起。',
 `<div class="cards">${COMBO.map(c=>`<div class="cc"><h3>${c[0].map(e=>chip(e,rk(e))).join('<span class="x">×</span>')}</h3><p class="pw">${c[1]}</p><p>${c[2]}</p><p class="tip">提醒：${c[3]}</p></div>`).join('')}</div>`)+
 sec('bottom','後段 5 項：不靠它們也沒關係','排在最後不代表是缺點，只是你比較少自然用到、用起來比較耗能。重點不是硬補，而是知道什麼時候找人互補。',
